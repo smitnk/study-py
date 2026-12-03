@@ -11,7 +11,7 @@ for (const f of readdirSync(src).filter((f) => keep.test(f))) cpSync(join(src, f
 console.log('Copied core files to', out);
 
 const lock = JSON.parse(readFileSync(join(out, 'pyodide-lock.json'), 'utf8'));
-const version = lock.info.version;
+const version = JSON.parse(readFileSync(new URL('../node_modules/pyodide/package.json', import.meta.url), 'utf8')).version;
 const need = new Set();
 const add = (n) => {
   n = n.toLowerCase();
