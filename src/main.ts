@@ -6,10 +6,12 @@ import { cheatScreen } from './app/cheat';
 
 const app = document.getElementById('app')!;
 let leave: (() => void) | void;
+let depth = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 function route() {
   leave?.(); leave = undefined;
-  app.replaceChildren();
+  app.replaceChildren(); app.style.removeProperty('--col');
   const [, page, a, b] = location.hash.split('/');
   const c = courses.find((x) => x.id === a);
   if (page === 'course' && a) courseScreen(app, a);
@@ -22,6 +24,10 @@ function route() {
   } else if (page === 'play') playScreen(app);
   else homeScreen(app);
   scrollTo(0, 0);
+  // slide in from the right when going deeper, from the left when going back
+  const d = location.hash.split('/').length;
+  if (!reduce.matches && app.animate) app.animate([{ opacity: 0, transform: `translateX(${d >= depth ? 28 : -28}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  depth = d;
 }
 addEventListener('hashchange', route);
 route();

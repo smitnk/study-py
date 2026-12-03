@@ -1,5 +1,5 @@
 import type { Lang, Check } from '../types';
-import { btn, h } from './util';
+import { btn, ibtn, h } from './util';
 import type { Ed } from './editor';
 import { runPython, stopPython, pyStatus } from '../runners/python';
 import { runRustOffline, runRustOnline } from '../runners/rust';
@@ -23,13 +23,13 @@ export function runPanel(lang: Lang, ed: Ed, onResult?: (stdout: string, ok: boo
   if (lang === 'python') {
     pyStatus.onLoading = (l) => { if (l) { out.className = 'term'; out.textContent = 'Loading Python… (first time ~5 s)'; } };
     bar.append(
-      btn('▶ Run', 'primary', () => guard(async () => {
+      ibtn('play', 'Run', 'primary', () => guard(async () => {
         out.textContent = 'Running…';
         const r = await runPython(ed.get());
         if (r.error) fail(r.error.line, `${r.error.type}: ${r.error.message}`, r.error.simple, r.stdout + r.stderr);
         else show(r.stdout, r.stderr, true);
       })),
-      btn('■ Stop', '', () => { stopPython(); busy = false; }),
+      ibtn('stop', 'Stop', '', () => { stopPython(); busy = false; }),
     );
   } else {
     const online = btn('Run real Rust (online)', '', () => guard(async () => {

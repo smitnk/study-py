@@ -19,7 +19,16 @@ export type VisualId =
   | 'matmul'        // animated A @ B row x column: params {a:number[][], b:number[][]}
   | 'graph'         // autograd computation graph, forward then backward gradients flow: params {nodes:[{id,label,value?,grad?}], edges:[[from,to]]}
   | 'neuron'        // layers of neurons with weights: params {layers:[number]}
-  | 'circuit';      // EE analogy: battery, resistor, wire with current flow: params {label}
+  | 'circuit'       // EE analogy: battery, resistor, wire with current flow: params {label}
+  // ---- 2D animated SVG diagrams (src/visuals/svg/). All: one step per next(), caption "n/N text" ----
+  | 'd2-code-trace' // Python-Tutor step debugger: params {code:string, steps:[{line:number (1-based), vars:Record<string,string> (FULL snapshot after this line), out?:string (text printed by this line)}]}; steps omitted = one per code line
+  | 'd2-memory'     // names -> arrows -> heap objects: params {frames:[{name, vars:[{name,value,ref?:heapId}]}], heap:[{id, kind:'list'|'dict'|'str'|'obj'|'String'|'Vec'|'Box', items:string[] (dict items are "k: v")}], steps?:string[] custom captions}; one step per variable in order; 2 vars with same ref = aliasing (green arrow)
+  | 'd2-timeline'   // lifetimes/scopes/async lanes: params {events:[{t:string, label:string, lane?:string}]}; per lane first event starts a bar, last ends it (red), middle ones extend it
+  | 'd2-wave'       // EE signals: params {kind:'sine'|'square'|'samples'|'conv', values?:number[], kernel?:number[]}; conv = kernel window slides over values, output stems below
+  | 'd2-pipeline'   // data flows through stages: params {stages:[{label, sub?:string, out?:string (token text after stage)}], item:string}; up to 6 stages (<=4 horizontal, more vertical)
+  | 'd2-compare'    // two code panels in sync: params {left:{title,code}, right:{title,code}, notes:string[]}; step i highlights i-th non-blank line of each and shows notes[i]; a note starting with "!" is an orange collision alert
+  | 'd2-bits'       // register LEDs: params {width:8|16|32, value:number, ops?:[{op:'|='|'&='|'^='|'<<'|'>>'|'!'|'+='|'-=', arg?:number}]}; shows hex+dec, lost-bit / overflow warnings
+  | 'd2-tree';      // tree (call stack, inheritance, AST, match): params {root:{label, children?:[...]}}; nodes appear in depth-first order (max 31 nodes, depth 5)
 
 export interface Visual { id: VisualId; params: Record<string, unknown>; caption: string }
 

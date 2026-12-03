@@ -1,3 +1,4 @@
+import { icon } from './ui/icons';
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', kids: (Node | null)[] = []): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -8,6 +9,15 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text 
 export const btn = (text: string, cls: string, on: () => void) => {
   const b = h('button', 'btn ' + cls, text);
   b.onclick = on;
+  return b;
+};
+/** Button with an SVG icon (before the label, or after when `after`). */
+export const ibtn = (name: string, label: string, cls: string, on: () => void, after = false) => {
+  const b = btn('', cls, on);
+  const t = label ? h('span', '', label) : null;
+  const i = icon(name, 20);
+  if (label === '') b.setAttribute('aria-label', name);
+  b.append(...(after ? [t, i] : [i, t]).filter(Boolean) as Node[]);
   return b;
 };
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -19,6 +19,24 @@ const demos: Visual[] = [
   { id: 'neuron', caption: 'Network', params: { layers: [3, 4, 2] } },
   { id: 'circuit', caption: 'Circuit', params: { label: 'Variable = a jar that holds a value' } },
   { id: 'jars', caption: 'Bad params', params: {} },
+  { id: 'd2-code-trace', caption: 'Loop trace', params: { code: 'total = 0\nfor i in range(3):\n    total = total + i\n    print(total)\nprint("done")', steps: [
+    { line: 1, vars: { total: '0' } }, { line: 2, vars: { total: '0', i: '0' } }, { line: 3, vars: { total: '0', i: '0' } }, { line: 4, vars: { total: '0', i: '0' }, out: '0' },
+    { line: 2, vars: { total: '0', i: '1' } }, { line: 3, vars: { total: '1', i: '1' } }, { line: 4, vars: { total: '1', i: '1' }, out: '1' }, { line: 5, vars: { total: '1', i: '1' }, out: 'done' }] } },
+  { id: 'd2-memory', caption: 'Python references', params: { frames: [{ name: 'globals', vars: [{ name: 'a', value: '', ref: 'h1' }, { name: 'b', value: '', ref: 'h1' }, { name: 'n', value: '5' }] }], heap: [{ id: 'h1', kind: 'list', items: ['1', '2', '3'] }] } },
+  { id: 'd2-memory', caption: 'Rust stack and heap', params: { frames: [{ name: 'main', vars: [{ name: 's', value: '', ref: 'h1' }, { name: 'n', value: '7' }] }], heap: [{ id: 'h1', kind: 'String', items: ['h', 'e', 'l', 'l', 'o'] }] } },
+  { id: 'd2-timeline', caption: 'Lifetimes', params: { events: [{ t: '1', label: 'let x', lane: 'x' }, { t: '2', label: 'let r = &x', lane: 'r' }, { t: '3', label: 'use r', lane: 'r' }, { t: '4', label: 'r ends', lane: 'r' }, { t: '5', label: '} x dropped', lane: 'x' }] } },
+  { id: 'd2-wave', caption: 'Sine', params: { kind: 'sine' } },
+  { id: 'd2-wave', caption: 'Square', params: { kind: 'square' } },
+  { id: 'd2-wave', caption: 'Conv', params: { kind: 'conv', values: [0, 0, 1, 3, 3, 1, 0, 0], kernel: [1, 0, -1] } },
+  { id: 'd2-pipeline', caption: 'Iterator chain', params: { item: '3', stages: [{ label: 'map', sub: 'x*2', out: '6' }, { label: 'filter', sub: 'x>4', out: '6' }, { label: 'sum', sub: '+', out: '6' }] } },
+  { id: 'd2-pipeline', caption: 'Training step', params: { item: 'batch', stages: [{ label: 'forward' }, { label: 'loss' }, { label: 'backward' }, { label: 'step' }] } },
+  { id: 'd2-compare', caption: 'Python vs Rust', params: { left: { title: 'Python', code: 'x = 5\nx = x + 1\ny = x\nprint(y)' }, right: { title: 'Rust', code: 'let mut x = 5;\nx = x + 1;\nlet y = x;\nprintln!("{}", y);' }, notes: ['Make a name', 'Change it', '!Python: y is the SAME object. Rust: y is a copy for integers', 'Print'] } },
+  { id: 'd2-bits', caption: 'Register', params: { width: 8, value: 42, ops: [{ op: '|=', arg: 1 }, { op: '&=', arg: 0xF0 }, { op: '<<', arg: 2 }, { op: '!' }, { op: '+=', arg: 100 }] } },
+  { id: 'd2-bits', caption: '32 bit', params: { width: 32, value: 0xA5, ops: [{ op: '<<', arg: 24 }, { op: '^=', arg: 0xFF }] } },
+  { id: 'd2-tree', caption: 'Recursion', params: { root: { label: 'fib(3)', children: [{ label: 'fib(2)', children: [{ label: 'fib(1)' }, { label: 'fib(0)' }] }, { label: 'fib(1)' }] } } },
+  { id: 'd2-tree', caption: 'Bad params', params: { root: 5 } },
+  { id: 'd2-code-trace', caption: 'Bad params', params: {} },
+  { id: 'd2-wave', caption: 'Bad params', params: { kind: 'zzz', values: 'x' } },
 ];
 const app = document.getElementById('app')!;
 const handles: VisualHandle[] = [];
