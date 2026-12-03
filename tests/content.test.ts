@@ -4,6 +4,7 @@ import { runRust } from '../src/rust-mini';
 import type { Course, Lesson, Step, Stage } from '../src/types';
 
 const VISUAL_IDS = [
+  'd2-code-trace', 'd2-memory', 'd2-timeline', 'd2-wave', 'd2-pipeline', 'd2-compare', 'd2-bits', 'd2-tree',
   'jars', 'symbol', 'flow', 'loop', 'boxes', 'dict', 'machine', 'stackheap', 'ownership',
   'borrow', 'tensor', 'matmul', 'graph', 'neuron', 'circuit',
 ];

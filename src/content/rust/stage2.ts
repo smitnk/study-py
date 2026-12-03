@@ -1,5 +1,5 @@
 import type { Stage } from '../../types';
-import { text, sym, vis, code, quiz, tri, lesson, cheat } from './h';
+import { text, sym, vis, tr, code, quiz, tri, lesson, cheat } from './h';
 
 const stage: Stage = {
   id: 'rust-2',
@@ -11,6 +11,7 @@ const stage: Stage = {
       sym('&str', 'string slice', 'A &str is a fixed piece of text. You can read it. You cannot grow it.', 'Like text printed on a PCB. Fixed. You can read, not edit.', 'let t: &str = "hello";', 'Trying to push text onto a &str.', 'Python has one str type. Rust has two: &str (fixed) and String (can grow).'),
       text('**Stack** is small fast memory. Like registers. Each value has a fixed size. It is cleaned up in order, last in, first out.\n\n**Heap** is big memory. You ask for a block. Text that can grow lives here. The stack holds only a pointer (the address).'),
       vis('stackheap', { stack: [{ name: 'n', value: '5' }, { name: 's', value: 'ptr', points: 'h1' }], heap: [{ id: 'h1', value: '"hello"' }] }, 'n sits on the stack. s is a pointer on the stack. The letters sit on the heap.'),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'n', value: '5' }, { name: 't', value: '"hello"' }, { name: 's', value: '', ref: 'h1' }] }], heap: [{ id: 'h1', kind: 'String', items: ['hello'] }], steps: ['n is a number. It sits right on the stack.', 't is a &str. Fixed text. You can only read it.', 's is a String. The stack holds only an arrow. The letters are on the heap.'] }, 'Stack on the left. Heap on the right. A String is an arrow plus a heap block.'),
       code('fn main() {\n    let n = 5;\n    let t = "hello";\n    let mut s = String::from("hello");\n    s.push_str(", Rust");\n    println!("{} {} {}", n, t, s);\n}', [
         'Start.',
         'n is a number. It lives on the stack.',
@@ -31,6 +32,7 @@ const stage: Stage = {
         'We cannot use s here any more.',
         'End.',
       ]),
+      vis('d2-timeline', { events: [{ t: '1', label: 'let s', lane: 's' }, { t: '2', label: 'println s', lane: 's' }, { t: '3', label: '} s dropped', lane: 's' }, { t: '4', label: 's is gone', lane: 'main' }] }, 's lives from let to the closing brace. At the } it is dropped and the heap block is freed.'),
       quiz('When is a String freed?', ['When its owner goes out of scope', 'Never', 'When you print it', 'At the start'], 0, 'Rust frees it at the closing brace of the owner. No manual free needed.'),
       tri('Make a String from "Hello". Add ", Rust" with push_str. Print it with its length like this: Hello, Rust (11 letters)', 'fn main() {\n    // make s, add text, print\n}', 'Hello, Rust (11 letters)', 'let mut s = String::from("Hello"); then s.push_str(", Rust"); then println!("{} ({} letters)", s, s.len());', 'fn main() {\n    let mut s = String::from("Hello");\n    s.push_str(", Rust");\n    println!("{} ({} letters)", s, s.len());\n}'),
     ]),
@@ -47,6 +49,7 @@ const stage: Stage = {
         'Use b. This is fine.',
         'End.',
       ]),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'a', value: 'moved' }, { name: 'b', value: '', ref: 'h1' }] }], heap: [{ id: 'h1', kind: 'String', items: ['hi'] }], steps: ['a lost its arrow. The value moved away. Using a is an error.', 'b has the arrow now. b is the only owner.'] }, 'A move gives the arrow to b. a is dead. Only one owner.'),
       quiz('After  let b = a;  (a is a String). What can you use?', ['Only b', 'Only a', 'Both', 'Neither'], 0, 'The value moved to b. a is not valid.'),
       text('**Copy types:** small values on the stack are copied, not moved. i32, f64, bool, char. Copy is cheap. Like copying a number from one register to another. Both stay valid.'),
       code('fn main() {\n    let x = 5;\n    let y = x;\n    println!("{} {}", x, y);\n}', [
@@ -64,6 +67,7 @@ const stage: Stage = {
         'Both work. Prints hi hi.',
         'End.',
       ]),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'a', value: '', ref: 'h1' }, { name: 'b', value: '', ref: 'h2' }] }], heap: [{ id: 'h1', kind: 'String', items: ['hi'] }, { id: 'h2', kind: 'String', items: ['hi'] }], steps: ['a owns its own heap block.', 'b owns a second block. clone made a full copy. Two blocks, two owners.'] }, 'clone builds a second heap object. Both names stay valid.'),
       quiz('Which is Copy (never moves)?', ['i32', 'String', 'Vec', 'Box'], 0, 'Small fixed-size types on the stack are Copy. Heap types move.'),
       tri('The compiler gives an error. a was moved to b. Fix it with clone. The program must print: hi hi', 'fn main() {\n    let a = String::from("hi");\n    let b = a;\n    println!("{} {}", a, b);\n}', 'hi hi', 'Change let b = a; to let b = a.clone();', 'fn main() {\n    let a = String::from("hi");\n    let b = a.clone();\n    println!("{} {}", a, b);\n}'),
     ]),
@@ -92,6 +96,7 @@ const stage: Stage = {
         'All three can read. Prints hi hi hi.',
         'End.',
       ]),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 's', value: '', ref: 'h1' }, { name: 'r1', value: '', ref: 'h1' }, { name: 'r2', value: '', ref: 'h1' }] }], heap: [{ id: 'h1', kind: 'String', items: ['hi'] }], steps: ['s owns the String "hi". It is the owner.', 'r1 = &s is a borrow. It looks at the same String. s is still the owner.', 'r2 = &s is a second reader. Many readers are fine.'] }, 'Green arrows are borrows. One block, one owner, many readers.'),
       quiz('How many & borrows can exist at the same time?', ['As many as you want', 'Only one', 'Two', 'None'], 0, 'Many readers are safe. Nobody can change the data.'),
       text('A borrow cannot **outlive** the owner. If the owner is gone, the glass copy would show nothing. Rust stops this at compile time.'),
       tri('The compiler gives an error. show takes the String and eats it, so the second call fails. Change show to only borrow with &. Print:\nName: Ada\nName: Ada', 'fn show(s: String) {\n    println!("Name: {}", s);\n}\nfn main() {\n    let n = String::from("Ada");\n    show(n);\n    show(n);\n}', 'Name: Ada\nName: Ada', 'Two changes: s: &String in the function, and show(&n) in main.', 'fn show(s: &String) {\n    println!("Name: {}", s);\n}\nfn main() {\n    let n = String::from("Ada");\n    show(&n);\n    show(&n);\n}'),
@@ -112,6 +117,7 @@ const stage: Stage = {
         'n is 7 now. Prints n = 7.',
         'End.',
       ]),
+      tr('fn add_two(x: &mut i32) {\n    *x += 2;\n}\nfn main() {\n    let mut n = 5;\n    add_two(&mut n);\n    println!("n = {}", n);\n}', [[5, { n: '5' }], [6, { n: '5', x: '&mut n' }], [2, { n: '7', x: '&mut n' }], [7, { n: '7' }, 'n = 7']], 'x holds the red pen for n. *x += 2 changes the real n. When add_two ends, x is gone.'),
       quiz('What must you write before a number to change it through &mut?', ['*', '&', '!', '::'], 0, '*x is the real value. *x += 2 changes it.'),
       code('fn add_world(s: &mut String) {\n    s.push_str(" world");\n}\nfn main() {\n    let mut s = String::from("hello");\n    add_world(&mut s);\n    println!("{}", s);\n}', [
         'The function gets the red pen for a String.',
@@ -123,6 +129,7 @@ const stage: Stage = {
         'Prints hello world.',
         'End.',
       ]),
+      vis('d2-timeline', { events: [{ t: '1', label: 'let r1 = &s', lane: 'r1 (&)' }, { t: '2', label: 'read r1', lane: 'r1 (&)' }, { t: '3', label: 'r1 last use', lane: 'r1 (&)' }, { t: '4', label: 'let w = &mut s', lane: 'w (&mut)' }, { t: '5', label: 'w.push_str', lane: 'w (&mut)' }, { t: '6', label: 'w last use', lane: 'w (&mut)' }] }, 'The readers finish first. Then one writer takes the red pen. They never overlap.'),
       quiz('let mut s = String::new();  let a = &mut s;  let b = &mut s;  use a and b. What happens?', ['Compile error. Two red pens.', 'Works', 'Panic at run time', 'Only a works'], 0, 'Only one &mut at a time. The compiler stops you before the program runs.'),
       quiz('Can you hold & and &mut to the same value at the same time?', ['No', 'Yes', 'Only for numbers', 'Only inside loops'], 0, 'A writer needs the value alone. Readers would see half-changed data.'),
       tri('The compiler gives an error. add_world only has a read-only borrow, so it cannot change the String. Fix it with &mut. Print: hello world', 'fn add_world(s: &String) {\n    s.push_str(" world");\n}\nfn main() {\n    let mut s = String::from("hello");\n    add_world(&s);\n    println!("{}", s);\n}', 'hello world', 'Two changes: s: &mut String in the function, and add_world(&mut s) in main.', 'fn add_world(s: &mut String) {\n    s.push_str(" world");\n}\nfn main() {\n    let mut s = String::from("hello");\n    add_world(&mut s);\n    println!("{}", s);\n}'),
@@ -143,6 +150,8 @@ const stage: Stage = {
         'Prints hello.',
         'End.',
       ]),
+      tr('fn main() {\n    let v = [10, 20, 30, 40, 50];\n    let part = &v[1..3];\n    println!("{:?}", part);\n    let s = String::from("hello world");\n    let hello = &s[0..5];\n    println!("{}", hello);\n}', [[2, { v: '[10,20,30,40,50]' }], [3, { v: '[10,20,30,40,50]', part: '[20,30]' }], [4, { v: '[10,20,30,40,50]', part: '[20,30]' }, '[20, 30]'], [5, { v: '[10,20,30,40,50]', part: '[20,30]', s: '"hello world"' }], [6, { v: '[10,20,30,40,50]', part: '[20,30]', s: '"hello world"', hello: '"hello"' }], [7, { v: '[10,20,30,40,50]', part: '[20,30]', s: '"hello world"', hello: '"hello"' }, 'hello']], 'part and hello are views into v and s. Nothing is copied. The end number is not included.'),
+      vis('d2-compare', { left: { title: 'Python', code: 'v = [10, 20, 30, 40, 50]\npart = v[1:3]\nprint(part)' }, right: { title: 'Rust', code: 'let v = [10, 20, 30, 40, 50];\nlet part = &v[1..3];\nprintln!("{:?}", part);' }, notes: ['Make the list.', '!Python v[1:3] makes a COPY. Rust &v[1..3] only borrows a view. Python uses a colon, Rust uses ..', 'Both show [20, 30].'] }, 'Slice in Python copies. Slice in Rust borrows.'),
       quiz('What is &v[0..2] for v = [10, 20, 30]?', ['[10, 20]', '[10, 20, 30]', '[20, 30]', '[10]'], 0, 'Start at 0. Stop before 2. That is the first two items.'),
       text('**Lifetimes.** A borrow must not live longer than the owner. The compiler checks this. Most of the time it works it out alone. Sometimes it asks for help with a name like ~\'a~.'),
       code("fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}", [
@@ -152,6 +161,7 @@ const stage: Stage = {
       ]),
       quiz("In  fn longest<'a>(x: &'a str, y: &'a str) -> &'a str  what does 'a promise?", ['The answer is valid as long as both inputs are', 'The answer is a copy', 'The function runs for a seconds', 'x and y are mutable'], 0, 'The result is a borrow from x or y. So it cannot live longer than them.'),
       text('A **dangling reference** is a borrow of a value that is gone. Like a probe on a wire that was removed. Rust never allows it. This is why Rust has no crash from freed memory.'),
+      vis('d2-timeline', { events: [{ t: '1', label: 'let x = 5', lane: 'x' }, { t: '2', label: 'r = &x', lane: 'r' }, { t: '3', label: '} x dropped', lane: 'x' }, { t: '4', label: 'use r: ERROR', lane: 'r' }] }, 'r lives longer than x. At step 4 r would point to nothing. Rust refuses to build this.'),
       quiz('Why does Rust stop a borrow that outlives its owner?', ['It would point to freed memory', 'It is slower', 'It uses more RAM', 'It is not allowed in loops'], 0, 'After the owner is dropped, the memory is freed. The borrow would show garbage.'),
       tri("This one needs 'Run real Rust' (internet). Make a String from \"hello world\". Print the first 5 letters using a slice &s[0..5]. It must print: hello", 'fn main() {\n    let s = String::from("hello world");\n    // slice the first 5 letters and print\n}', 'hello', 'let hello = &s[0..5]; then println!("{}", hello);', 'fn main() {\n    let s = String::from("hello world");\n    let hello = &s[0..5];\n    println!("{}", hello);\n}'),
     ]),

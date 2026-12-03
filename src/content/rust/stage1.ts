@@ -1,5 +1,5 @@
 import type { Stage } from '../../types';
-import { text, sym, vis, code, quiz, tri, lesson, cheat } from './h';
+import { text, sym, vis, tr, code, quiz, tri, lesson, cheat } from './h';
 
 const stage: Stage = {
   id: 'rust-1',
@@ -17,6 +17,7 @@ const stage: Stage = {
         'Print the text and go to a new line. Text goes in double quotes. End with ~;~.',
         '~}~ closes the block. Program ends.',
       ]),
+      vis('d2-compare', { left: { title: 'Python', code: 'def main():\n    print("Hi")\nmain()' }, right: { title: 'Rust', code: 'fn main() {\n    println!("Hi");\n}' }, notes: ['Python: def and a colon. Rust: fn and { }.', '!Python: print(). Rust: println! has a bang (!) and ends with ;', 'Python must call main() itself. Rust runs fn main for you. The } only closes the block.'] }, 'Same job, two spellings. Watch the collisions: ! and ; and { }.'),
       vis('machine', { name: 'println!', inputs: ['"Hello, Rust!"'], output: 'Hello, Rust! on screen' }, 'A function is a machine. Text goes in. A line on screen comes out.'),
       quiz('What does the ! in println! tell you?', ['It is a macro', 'It means NOT equal', 'It ends the line', 'It is an error'], 0, 'A name followed by ! is a macro call.'),
       text('Use ~{}~ inside the text to put a value in. It is a slot. The values come after the text, in order.'),
@@ -45,6 +46,7 @@ const stage: Stage = {
         'Print i.',
         'End of the program.',
       ]),
+      vis('d2-compare', { left: { title: 'Python', code: 'x = 5\nx = 6\nprint(x)' }, right: { title: 'Rust', code: 'let mut x = 5;\nx = 6;\nprintln!("{}", x);' }, notes: ['Python: just write x = 5. Rust: let makes the jar.', '!Python: change x any time. Rust: without mut this line is a compile error.', 'Both print 6.'] }, 'In Rust a jar is locked unless you write mut.'),
       quiz('let x = 5;  x = 6;   What happens?', ['Compile error', 'x becomes 6', 'x stays 5 quietly', 'It prints 6'], 0, 'x is locked. You need let mut x to change it.'),
       text('**Shadowing:** you can write ~let~ again with the same name. It makes a new jar. The old jar is hidden. You can even change the type.'),
       code('fn main() {\n    let r = 10;\n    let r = r * 2;\n    println!("r = {}", r);\n    let r = "ten";\n    println!("r = {}", r);\n}', [
@@ -56,6 +58,7 @@ const stage: Stage = {
         'Prints r = ten.',
         'End.',
       ]),
+      tr('fn main() {\n    let r = 10;\n    let r = r * 2;\n    println!("r = {}", r);\n    let r = "ten";\n    println!("r = {}", r);\n}', [[2, { r: '10' }], [3, { r: '20' }], [4, { r: '20' }, 'r = 20'], [5, { r: '"ten"' }], [6, { r: '"ten"' }, 'r = ten']], 'Step through. Each let r makes a NEW jar. The old r is hidden. The type can change.'),
       code('fn main() {\n    let volts: i32 = 12;\n    let amps: f64 = 0.5;\n    println!("{} V, {} A", volts, amps);\n}', [
         'Start.',
         'The type i32 is written after the colon.',
@@ -76,6 +79,7 @@ const stage: Stage = {
       quiz('What is the biggest u8?', ['255', '256', '127', '128'], 0, '8 bits give 256 values. They run from 0 to 255.'),
       quiz('What is the range of i8?', ['-128 to 127', '0 to 255', '-127 to 128', '-256 to 255'], 0, 'One bit is the sign. 8 bits: -128 to 127.'),
       text('If a result is too big for the register, the **fuse blows**. In Rust this is a **panic**. The program stops with a message: attempt to add with overflow. This is good. It stops a silent wrong answer.'),
+      vis('d2-bits', { width: 8, value: 200, ops: [{ op: '+=', arg: 100 }] }, 'A u8 holds 200. Add 100 and you need 9 bits. A u8 has only 8. In Rust debug this panics (fuse blows). The LEDs show the wrapped answer 44.'),
       code('fn main() {\n    let a: u8 = 200;\n    let b: u8 = 100;\n    let sum = a as u32 + b as u32;\n    println!("sum = {}", sum);\n    let big: i32 = 300;\n    let small = big as u8;\n    println!("small = {}", small);\n}', [
         'Start.',
         'a is a u8 holding 200.',
@@ -87,6 +91,7 @@ const stage: Stage = {
         'Prints small = 44.',
         'End.',
       ]),
+      tr('fn main() {\n    let a: u8 = 200;\n    let b: u8 = 100;\n    let sum = a as u32 + b as u32;\n    println!("sum = {}", sum);\n    let big: i32 = 300;\n    let small = big as u8;\n    println!("small = {}", small);\n}', [[2, { a: '200' }], [3, { a: '200', b: '100' }], [4, { a: '200', b: '100', sum: '300' }], [5, { a: '200', b: '100', sum: '300' }, 'sum = 300'], [6, { a: '200', b: '100', sum: '300', big: '300' }], [7, { a: '200', b: '100', sum: '300', big: '300', small: '44' }], [8, { a: '200', b: '100', sum: '300', big: '300', small: '44' }, 'small = 44']], 'Widen first with as u32 and 300 fits. Cast 300 down to u8 and only the low 8 bits stay: 44.'),
       code('fn main() {\n    let r: f64 = 2.0;\n    let area = 3.14 * r * r;\n    println!("area = {:.2}", area);\n}', [
         'Start.',
         'f64 is a 64-bit decimal number.',
@@ -129,6 +134,7 @@ const stage: Stage = {
         'Prints true A.',
         'End.',
       ]),
+      vis('d2-compare', { left: { title: 'Python', code: 'ok = a > 1 and b < 9\nstate = "high" if v > 3 else "low"\nprint(not ok)' }, right: { title: 'Rust', code: 'let ok = a > 1 && b < 9;\nlet state = if v > 3 { "high" } else { "low" };\nprintln!("{}", !ok);' }, notes: ['Python writes and. Rust writes &&. Same job.', 'Python has the short x if c else y. In Rust the plain if / else gives the value.', '!Python: not ok. Rust: !ok. The same ! is also the macro mark in println!'] }, 'AND, OR and NOT have different spellings in Python and Rust.'),
       code('fn main() {\n    let t = 45;\n    if t > 70 {\n        println!("hot");\n    } else if t > 40 {\n        println!("warm");\n    } else {\n        println!("cold");\n    }\n}', [
         'Start.',
         't is 45.',
@@ -141,6 +147,7 @@ const stage: Stage = {
         'End of if.',
         'End.',
       ]),
+      tr('fn main() {\n    let t = 45;\n    if t > 70 {\n        println!("hot");\n    } else if t > 40 {\n        println!("warm");\n    } else {\n        println!("cold");\n    }\n}', [[2, { t: '45' }], [3, { t: '45' }], [5, { t: '45' }], [6, { t: '45' }, 'warm']], 'The first test (45 > 70) is false, so skip. The second test is true. Only one path runs.'),
       quiz('let s = if true { 1 } else { "no" };   What happens?', ['Compile error. Types differ.', 's is 1', 's is "no"', 'Panic'], 0, 'Both branches must give the same type, like both mux inputs on the same bus width.'),
       tri('temp is 45. Use if / else if / else to set label: "hot" if temp > 70, "warm" if temp > 40, else "cold". Print the label. It must print: warm', 'fn main() {\n    let temp = 45;\n    // set label with if / else if / else\n    // then print it\n}', 'warm', 'let label = if temp > 70 { "hot" } else if temp > 40 { "warm" } else { "cold" };', 'fn main() {\n    let temp = 45;\n    let label = if temp > 70 {\n        "hot"\n    } else if temp > 40 {\n        "warm"\n    } else {\n        "cold"\n    };\n    println!("{}", label);\n}'),
     ]),
@@ -149,6 +156,7 @@ const stage: Stage = {
       sym('..', 'range', 'a..b counts from a up to b, but stops before b. a..=b includes b.', 'Like a counter that stops one before the limit. 0..5 gives 0,1,2,3,4.', 'for i in 0..5 { }\nfor i in 1..=5 { }', 'Expecting 0..5 to include 5.', 'Python range(0, 5) is Rust 0..5. Python has ... (Ellipsis). Rust has .. and ..= instead.'),
       sym('->', 'arrow (returns)', 'After a function name, -> says what type comes out.', 'Like the output pin label on a block diagram.', 'fn square(x: i32) -> i32 {\n    x * x\n}', 'Adding ; after the last line. The value is lost.', 'Python hints use -> too but they are optional. In Rust -> is required if the function returns something.'),
       vis('loop', { items: ['1', '2', '3', '4'], varName: 'i' }, 'for i in 1..5 runs 4 times: 1, 2, 3, 4. It stops before 5.'),
+      vis('d2-compare', { left: { title: 'Python', code: 'range(0, 3)\nrange(1, 4)' }, right: { title: 'Rust', code: '0..3\n1..=3' }, notes: ['Both give 0, 1, 2. The end is NOT included.', '!Python has no = form: range(1, 4) gives 1, 2, 3. Rust 1..=3 includes the end. The = adds it.'] }, 'Two dots stop before the end. Two dots and = include the end.'),
       code('fn main() {\n    for i in 0..3 {\n        println!("i = {}", i);\n    }\n    for j in 1..=3 {\n        println!("j = {}", j);\n    }\n}', [
         'Start.',
         'i takes 0, 1, 2. The 3 is not included.',
@@ -159,6 +167,7 @@ const stage: Stage = {
         'End of loop.',
         'End.',
       ]),
+      tr('fn main() {\n    for i in 0..3 {\n        println!("i = {}", i);\n    }\n    for j in 1..=3 {\n        println!("j = {}", j);\n    }\n}', [[2, { i: '0' }], [3, { i: '0' }, 'i = 0'], [2, { i: '1' }], [3, { i: '1' }, 'i = 1'], [2, { i: '2' }], [3, { i: '2' }, 'i = 2'], [5, { j: '1' }], [6, { j: '1' }, 'j = 1'], [5, { j: '2' }], [6, { j: '2' }, 'j = 2'], [5, { j: '3' }], [6, { j: '3' }, 'j = 3']], 'See the loop go round. i stops at 2. j runs to 3 because of the =.'),
       quiz('How many times does  for i in 1..=4  run?', ['4', '3', '5', '0'], 0, '1, 2, 3, 4. The = includes the last number.'),
       code('fn main() {\n    let mut n = 3;\n    while n > 0 {\n        println!("n = {}", n);\n        n -= 1;\n    }\n    let mut k = 0;\n    loop {\n        k += 1;\n        if k == 2 {\n            break;\n        }\n    }\n    println!("k = {}", k);\n}', [
         'Start.',

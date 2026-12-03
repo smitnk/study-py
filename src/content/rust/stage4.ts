@@ -1,5 +1,5 @@
 import type { Stage } from '../../types';
-import { text, sym, vis, code, quiz, tri, lesson, cheat } from './h';
+import { text, sym, vis, tr, code, quiz, tri, lesson, cheat } from './h';
 
 const stage: Stage = {
   id: 'rust-4',
@@ -20,6 +20,8 @@ const stage: Stage = {
         'len counts the items. Prints 3 3.',
         'End.',
       ]),
+      tr('fn main() {\n    let a = [10, 20, 30];\n    let mut v = vec![1, 2];\n    v.push(3);\n    println!("{} {}", a[0], v[2]);\n    println!("{} {}", a.len(), v.len());\n}', [[2, { a: '[10, 20, 30]' }], [3, { a: '[10, 20, 30]', v: '[1, 2]' }], [4, { a: '[10, 20, 30]', v: '[1, 2, 3]' }], [5, { a: '[10, 20, 30]', v: '[1, 2, 3]' }, '10 3'], [6, { a: '[10, 20, 30]', v: '[1, 2, 3]' }, '3 3']], 'v grows with push. a never changes size. Index counts from 0.'),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'a', value: '[10,20,30]' }, { name: 'v', value: '', ref: 'h1' }] }], heap: [{ id: 'h1', kind: 'Vec', items: ['1', '2', '3'] }], steps: ['a is an array. All three numbers sit on the stack. The size is fixed.', 'v is a Vec. The stack holds an arrow. The numbers are on the heap. push can grow the block.'] }, 'Array on the stack. Vec on the heap.'),
       quiz('v = vec![5, 6, 7].  What is v[1]?', ['6', '5', '7', 'Error'], 0, 'Counting starts at 0. Index 1 is the second item.'),
       code('fn main() {\n    let v = vec![7, 8, 9];\n    for x in v.iter() {\n        println!("{}", x);\n    }\n    for (i, x) in v.iter().enumerate() {\n        println!("{}: {}", i, x);\n    }\n    for x in v.iter().rev() {\n        println!("{}", x);\n    }\n}', [
         'Start.',
@@ -62,6 +64,8 @@ const stage: Stage = {
         'Is the key there? Prints true.',
         'End.',
       ]),
+      tr('use std::collections::HashMap;\nfn main() {\n    let mut m = HashMap::new();\n    m.insert("R1", 100);\n    m.insert("R2", 220);\n    println!("{}", m.len());\n    println!("{}", m.contains_key("R1"));\n}', [[3, { m: '{}' }], [4, { m: '{R1:100}' }], [5, { m: '{R1:100,R2:220}' }], [6, { m: '{R1:100,R2:220}' }, '2'], [7, { m: '{R1:100,R2:220}' }, 'true']], 'insert adds a pair. len counts the pairs. contains_key asks about a key.'),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'm', value: '', ref: 'h1' }] }], heap: [{ id: 'h1', kind: 'dict', items: ['"R1": 100', '"R2": 220'] }], steps: ['m is on the stack. It points to the HashMap on the heap. Each key opens one drawer.'] }, 'A HashMap lives on the heap. Its order is not fixed.'),
       text('**get** looks up a key. It returns an **Option**. Some(value) if found. None if the key is missing. So you handle both cases.'),
       code('use std::collections::HashMap;\nfn main() {\n    let mut m = HashMap::new();\n    m.insert("R2", 220);\n    match m.get("R2") {\n        Some(v) => println!("R2 = {}", v),\n        None => println!("missing"),\n    }\n    println!("{:?}", m.get("R9"));\n}', [
         'Bring in HashMap.',
@@ -93,6 +97,7 @@ const stage: Stage = {
         'Call them like functions. Prints 8 15.',
         'End.',
       ]),
+      tr('fn main() {\n    let double = |x| x * 2;\n    let k = 3;\n    let times_k = |x| x * k;\n    println!("{} {}", double(4), times_k(5));\n}', [[2, { double: '|x| x * 2' }], [3, { double: '|x| x * 2', k: '3' }], [4, { double: '|x| x * 2', k: '3', times_k: '|x| x * k' }], [5, { double: '|x| x * 2', k: '3', times_k: '|x| x * k' }, '8 15']], 'A closure is stored in a jar like any value. times_k captures k from outside.'),
       quiz('What is |a, b| a + b ?', ['A closure with two inputs', 'A bitwise OR', 'A match arm', 'A comment'], 0, 'Bars hold the inputs. Then comes the body.'),
       vis('loop', { items: ['1', '2', '3', '4', '5'], varName: 'x' }, 'An iterator hands out one value at a time, like a counter ticking.'),
       text('An **iterator** gives values one at a time. You chain steps: ~.iter()~ starts the stream. ~.map()~ changes each value. ~.filter()~ keeps some. ~.sum()~ adds all. It is a signal chain.'),
@@ -105,6 +110,8 @@ const stage: Stage = {
         'Prints [2, 4, 6, 8, 10].',
         'End.',
       ]),
+      vis('d2-pipeline', { item: 'item = 4', stages: [{ label: 'map', sub: 'x * 2', out: '8' }, { label: 'filter', sub: 'x > 6', out: '8 kept' }, { label: 'sum', sub: 'add up', out: 'in sum' }] }, 'One item at a time. 4 is doubled to 8. 8 > 6, so it stays. Then it is added to the sum.'),
+      vis('d2-pipeline', { item: 'item = 2', stages: [{ label: 'map', sub: 'x * 2', out: '4' }, { label: 'filter', sub: 'x > 6', out: 'dropped' }, { label: 'sum', sub: 'add up', out: 'skipped' }] }, 'The item 2 becomes 4. 4 is not over 6. filter throws it away. sum never sees it.'),
       quiz('v.iter().map(|x| x + 1)  with nothing after it. What happens?', ['Nothing. The chain is lazy.', 'v changes', 'It prints', 'Error'], 0, 'Iterator steps are lazy. They run when you call sum, collect or loop over them.'),
       tri('Make two closures.\n1) volts takes i and r (both f64) and gives i * r.\n2) times_k multiplies x by k (k is 3).\nPrint V with one decimal. Then loop 1..=3 and print times_k. Expected output:\nV = 10.0\n3\n6\n9', 'fn main() {\n    // volts closure: |i: f64, r: f64| i * r\n    // print volts(2.0, 5.0) with {:.1}\n    let k = 3;\n    // times_k closure, then loop 1..=3\n}', 'V = 10.0\n3\n6\n9', 'let volts = |i: f64, r: f64| i * r; and let times_k = |x| x * k;', 'fn main() {\n    let volts = |i: f64, r: f64| i * r;\n    println!("V = {:.1}", volts(2.0, 5.0));\n    let k = 3;\n    let times_k = |x| x * k;\n    for n in 1..=3 {\n        println!("{}", times_k(n));\n    }\n}'),
     ]),
@@ -142,6 +149,7 @@ const stage: Stage = {
         'Prints R = 220 ohm.',
         'End.',
       ]),
+      vis('d2-tree', { root: { label: 'trait Describe', children: [{ label: 'Resistor', children: [{ label: 'impl describe' }] }, { label: 'any type', children: [{ label: 'impl describe' }] }] } }, 'A trait is a promise. Every type that writes the method keeps it. Then it fits the socket.'),
       code('fn main() {\n    let n = "5".parse::<i32>().unwrap();\n    let m: i32 = "7".parse().unwrap();\n    let e = "x".parse::<i32>();\n    println!("{} {} {}", n + 1, m + 1, e.is_err());\n}', [
         'Start.',
         'parse turns text into a number. ::<i32> says which type.',
@@ -150,6 +158,7 @@ const stage: Stage = {
         'Prints 6 8 true.',
         'End.',
       ]),
+      vis('d2-compare', { left: { title: 'Python', code: 'n = int("5")\nm = float("2.5")' }, right: { title: 'Rust', code: 'let n = "5".parse::<i32>();\nlet m = "2.5".parse::<f64>();' }, notes: ['Python picks the type by the function name: int or float.', '!Rust has one method, parse. The type goes inside ::<> (turbofish). It gives a Result, because the text may be bad.'] }, 'Python: many functions. Rust: one parse, you name the type.'),
       quiz('Why does "5".parse() need a type?', ['Many types can be parsed. Rust must know which', 'It is slow', 'It needs mut', 'It needs a trait'], 0, 'parse can make i32, f64, bool and more. The type tells it what to build.'),
       tri('Build a Samples struct that holds a Vec. add pushes a number. total adds all numbers with a for loop. Fill the two method bodies. Expected output:\ntotal = 12\ncount = 3', 'struct Samples {\n    data: Vec<i32>,\n}\nimpl Samples {\n    fn new() -> Self {\n        Self { data: Vec::new() }\n    }\n    fn add(&mut self, x: i32) {\n        // push x\n    }\n    fn total(&self) -> i32 {\n        // add all items with a for loop\n    }\n}\nfn main() {\n    let mut s = Samples::new();\n    s.add(4);\n    s.add(5);\n    s.add(3);\n    println!("total = {}", s.total());\n    println!("count = {}", s.data.len());\n}', 'total = 12\ncount = 3', 'add: self.data.push(x);   total: let mut t = 0; for x in self.data.iter() { t += x; } then t', 'struct Samples {\n    data: Vec<i32>,\n}\nimpl Samples {\n    fn new() -> Self {\n        Self { data: Vec::new() }\n    }\n    fn add(&mut self, x: i32) {\n        self.data.push(x);\n    }\n    fn total(&self) -> i32 {\n        let mut t = 0;\n        for x in self.data.iter() {\n            t += x;\n        }\n        t\n    }\n}\nfn main() {\n    let mut s = Samples::new();\n    s.add(4);\n    s.add(5);\n    s.add(3);\n    println!("total = {}", s.total());\n    println!("count = {}", s.data.len());\n}'),
     ]),

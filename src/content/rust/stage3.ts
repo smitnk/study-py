@@ -1,5 +1,5 @@
 import type { Stage } from '../../types';
-import { text, sym, vis, code, quiz, tri, lesson, cheat } from './h';
+import { text, sym, vis, tr, code, quiz, tri, lesson, cheat } from './h';
 
 const stage: Stage = {
   id: 'rust-3',
@@ -41,6 +41,8 @@ const stage: Stage = {
         'Call area with a dot. Prints area = 12.',
         'End.',
       ]),
+      tr('struct Rect {\n    w: u32,\n    h: u32,\n}\nimpl Rect {\n    fn new(w: u32, h: u32) -> Self {\n        Self { w: w, h: h }\n    }\n    fn area(&self) -> u32 {\n        self.w * self.h\n    }\n}\nfn main() {\n    let r = Rect::new(3, 4);\n    println!("area = {}", r.area());\n}', [[14, {}], [7, { w: '3', h: '4' }], [15, { 'r.w': '3', 'r.h': '4' }], [10, { 'r.w': '3', 'r.h': '4', ret: '12' }], [15, { 'r.w': '3', 'r.h': '4' }, 'area = 12']], 'Follow the calls. new builds the Rect. area reads self.w and self.h. The return value is 12.'),
+      vis('d2-tree', { root: { label: 'Rect', children: [{ label: 'fields', children: [{ label: 'w: 3' }, { label: 'h: 4' }] }, { label: 'methods', children: [{ label: 'new()' }, { label: 'area()' }] }] } }, 'struct holds the data (fields). impl holds the methods.'),
       vis('machine', { name: 'r.area()', inputs: ['self.w = 3', 'self.h = 4'], output: '12' }, 'A method is a machine that already holds the struct inside.'),
       quiz('Which line calls a function that builds a Rect?', ['Rect::new(3, 4)', 'Rect.new(3, 4)', 'new Rect(3, 4)', 'Rect(3, 4)'], 0, 'Functions without self use :: after the type name.'),
       tri('Add a method ~perimeter(&self) -> u32~ to Rect. The perimeter is 2 * (w + h). main already prints both. Expected output:\narea = 12\nperimeter = 14', 'struct Rect {\n    w: u32,\n    h: u32,\n}\nimpl Rect {\n    fn new(w: u32, h: u32) -> Self {\n        Self { w: w, h: h }\n    }\n    fn area(&self) -> u32 {\n        self.w * self.h\n    }\n    // add perimeter here\n}\nfn main() {\n    let r = Rect::new(3, 4);\n    println!("area = {}", r.area());\n    println!("perimeter = {}", r.perimeter());\n}', 'area = 12\nperimeter = 14', 'fn perimeter(&self) -> u32 { 2 * (self.w + self.h) }', 'struct Rect {\n    w: u32,\n    h: u32,\n}\nimpl Rect {\n    fn new(w: u32, h: u32) -> Self {\n        Self { w: w, h: h }\n    }\n    fn area(&self) -> u32 {\n        self.w * self.h\n    }\n    fn perimeter(&self) -> u32 {\n        2 * (self.w + self.h)\n    }\n}\nfn main() {\n    let r = Rect::new(3, 4);\n    println!("area = {}", r.area());\n    println!("perimeter = {}", r.perimeter());\n}'),
@@ -71,6 +73,8 @@ const stage: Stage = {
         'Prints 2.',
         'End.',
       ]),
+      tr('struct Counter {\n    count: u32,\n}\nimpl Counter {\n    fn new() -> Self {\n        Self { count: 0 }\n    }\n    fn add(&mut self) {\n        self.count += 1;\n    }\n}\nfn main() {\n    let mut c = Counter::new();\n    c.add();\n    c.add();\n    println!("{}", c.count);\n}', [[13, { 'c.count': '0' }], [14, { 'c.count': '0' }], [9, { 'c.count': '1' }], [15, { 'c.count': '1' }], [9, { 'c.count': '2' }], [16, { 'c.count': '2' }, '2']], 'Each c.add() borrows c with &mut self and adds 1 to count.'),
+      vis('d2-compare', { left: { title: 'Python', code: 'def add(self):\n    self.count += 1' }, right: { title: 'Rust', code: 'fn add(&mut self) {\n    self.count += 1;\n}' }, notes: ['Python: just self. Rust: you say how you use self. &self reads. &mut self may change.', 'The same line. Rust ends it with ;', '!Python: any method can change self. Rust: the variable must be let mut c too.'] }, 'In Rust the method says if it will change the struct.'),
       quiz('You call c.add() and add takes &mut self. What must be true?', ['c was made with let mut', 'c is a u32', 'add has no body', 'c is a &str'], 0, 'You can only lend the red pen if the owner allows changes.'),
       code('#[derive(Debug)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\nfn main() {\n    let p = Point { x: 1, y: 2 };\n    println!("{:?}", p);\n}', [
         'Ask Rust to write the Debug printer.',
@@ -132,6 +136,7 @@ const stage: Stage = {
         'Prints 7.0.',
         'End.',
       ]),
+      vis('d2-tree', { root: { label: 'Shape', children: [{ label: 'Circle', children: [{ label: 'f64 radius' }] }, { label: 'Rect', children: [{ label: 'f64 w' }, { label: 'f64 h' }] }] } }, 'A Shape is ONE of these arms. Each arm can carry its own data. match opens the right one.'),
       code('fn main() {\n    let n = 7;\n    match n {\n        0 => println!("zero"),\n        1 | 2 => println!("small"),\n        v @ 3..=9 => println!("medium {}", v),\n        x if x < 0 => println!("negative"),\n        _ => println!("big"),\n    }\n}', [
         'Start.',
         'n is 7.',
@@ -144,6 +149,7 @@ const stage: Stage = {
         'End of match.',
         'End.',
       ]),
+      tr('fn main() {\n    let n = 7;\n    match n {\n        0 => println!("zero"),\n        1 | 2 => println!("small"),\n        v @ 3..=9 => println!("medium {}", v),\n        x if x < 0 => println!("negative"),\n        _ => println!("big"),\n    }\n}', [[2, { n: '7' }], [3, { n: '7' }], [4, { n: '7' }], [5, { n: '7' }], [6, { n: '7', v: '7' }, 'medium 7']], 'match tries the arms from the top. 0 no. 1 | 2 no. 3..=9 yes, and v keeps the value. The rest are skipped.'),
       quiz('What happens if match misses a case?', ['Compile error', 'It runs the last arm', 'It does nothing', 'It panics later'], 0, 'match must be complete. The compiler tells you which case is missing.'),
       tri('The compiler says the match is not complete. Add the missing arms: Sub gives a - b and Mul gives a * b. Expected output:\n7\n3\n10', 'enum Op {\n    Add,\n    Sub,\n    Mul,\n}\nfn calc(op: Op, a: i32, b: i32) -> i32 {\n    match op {\n        Op::Add => a + b,\n    }\n}\nfn main() {\n    println!("{}", calc(Op::Add, 5, 2));\n    println!("{}", calc(Op::Sub, 5, 2));\n    println!("{}", calc(Op::Mul, 5, 2));\n}', '7\n3\n10', 'Op::Sub => a - b,   Op::Mul => a * b,', 'enum Op {\n    Add,\n    Sub,\n    Mul,\n}\nfn calc(op: Op, a: i32, b: i32) -> i32 {\n    match op {\n        Op::Add => a + b,\n        Op::Sub => a - b,\n        Op::Mul => a * b,\n    }\n}\nfn main() {\n    println!("{}", calc(Op::Add, 5, 2));\n    println!("{}", calc(Op::Sub, 5, 2));\n    println!("{}", calc(Op::Mul, 5, 2));\n}'),
     ]),
@@ -169,6 +175,8 @@ const stage: Stage = {
         'End of match.',
         'End.',
       ]),
+      tr('fn safe_div(a: i32, b: i32) -> Option<i32> {\n    if b == 0 {\n        None\n    } else {\n        Some(a / b)\n    }\n}\nfn main() {\n    match safe_div(10, 2) {\n        Some(x) => println!("got {}", x),\n        None => println!("no answer"),\n    }\n}', [[9, {}], [2, { a: '10', b: '2' }], [5, { a: '10', b: '2', ret: 'Some(5)' }], [10, { x: '5' }, 'got 5']], 'b is not 0, so safe_div gives Some(5). match opens it and x gets 5.'),
+      vis('d2-compare', { left: { title: 'Python', code: 'x = 5\nx = None\ny = x + 1' }, right: { title: 'Rust', code: 'let x: i32 = 5;\nlet y: Option<i32> = None;\n// y + 1 will not compile' }, notes: ['A normal number.', '!Python: any name can become None, then x + 1 crashes at run time. Rust: an i32 can NEVER be None.', 'Rust: only Option can be None. The compiler makes you check it with match.'] }, 'Python None can hide anywhere. Rust None lives only inside Option.'),
       quiz('What does a function return when there is no answer?', ['None', 'null', '0 always', 'It crashes'], 0, 'None is the empty Option value.'),
       code('fn main() {\n    let a: Option<i32> = Some(5);\n    if let Some(x) = a {\n        println!("x = {}", x);\n    }\n    let b: Option<i32> = None;\n    println!("{}", b.unwrap_or(0));\n    println!("{}", a.is_some());\n}', [
         'Start.',
@@ -210,6 +218,8 @@ const stage: Stage = {
         edges: [{ from: 's', to: 'c' }, { from: 'c', to: 'o', label: 'Ok' }, { from: 'c', to: 'x', label: 'Err' }, { from: 'o', to: 'e' }, { from: 'x', to: 'e' }],
         path: ['s', 'c', 'x', 'e'],
       }, 'The ? is a fork. Ok goes on. Err leaves the function now.'),
+      vis('d2-pipeline', { item: 'v = 50', stages: [{ label: 'check(v)', sub: '?', out: 'Ok(50)' }, { label: 'take x', sub: 'Ok: x = 50', out: '50' }, { label: 'Ok(x * 2)', out: 'Ok(100)' }] }, 'Ok passes through the ?. The value comes out and the function goes on.'),
+      vis('d2-pipeline', { item: 'v = 150', stages: [{ label: 'check(v)', sub: '?', out: 'Err' }, { label: '? exits', sub: 'return Err', out: 'Err' }, { label: 'Ok(x * 2)', sub: 'skipped', out: 'Err' }] }, 'Err leaves the function at once. The last line never runs. The caller gets the Err.'),
       code('fn check(v: i32) -> Result<i32, String> {\n    if v > 100 {\n        Err(String::from("too high"))\n    } else {\n        Ok(v)\n    }\n}\nfn double_checked(v: i32) -> Result<i32, String> {\n    let x = check(v)?;\n    Ok(x * 2)\n}', [
         'check as before.',
         'Over the limit?',

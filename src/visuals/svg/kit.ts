@@ -15,6 +15,7 @@ type Attrs = Record<string, string | number>;
 export function h(tag: string, attrs: Attrs = {}, parent?: Element, text?: string): SVGElement {
   const n = document.createElementNS(NS, tag) as SVGElement;
   for (const k in attrs) n.setAttribute(k, String(attrs[k]));
+  if (tag === 'text' || tag === 'tspan') n.style.whiteSpace = 'pre'; // keep code indentation
   if (text != null) n.textContent = text;
   parent?.appendChild(n);
   return n;

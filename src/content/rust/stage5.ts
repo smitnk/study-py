@@ -1,5 +1,5 @@
 import type { Stage } from '../../types';
-import { text, sym, vis, code, quiz, tri, lesson, cheat } from './h';
+import { text, sym, vis, tr, code, quiz, tri, lesson, cheat } from './h';
 
 const stage: Stage = {
   id: 'rust-5',
@@ -22,6 +22,8 @@ const stage: Stage = {
         'Both names read the same text. Prints data data.',
         'End.',
       ]),
+      tr('use std::rc::Rc;\nfn main() {\n    let b = Box::new(5);\n    println!("{}", *b + 1);\n    let a = Rc::new(String::from("data"));\n    let c = Rc::clone(&a);\n    println!("{}", Rc::strong_count(&a));\n    println!("{} {}", a, c);\n}', [[3, { b: 'Box(5)' }], [4, { b: 'Box(5)' }, '6'], [5, { b: 'Box(5)', a: 'Rc("data")', count: '1' }], [6, { b: 'Box(5)', a: 'Rc("data")', c: 'Rc("data")', count: '2' }], [7, { b: 'Box(5)', a: 'Rc("data")', c: 'Rc("data")', count: '2' }, '2'], [8, { b: 'Box(5)', a: 'Rc("data")', c: 'Rc("data")', count: '2' }, 'data data']], 'A Box has one owner. An Rc counts its owners. Rc::clone makes the count go up, not a copy.'),
+      vis('d2-memory', { frames: [{ name: 'main', vars: [{ name: 'b', value: '', ref: 'h1' }, { name: 'a', value: '', ref: 'h2' }, { name: 'c', value: '', ref: 'h2' }] }], heap: [{ id: 'h1', kind: 'Box', items: ['5'] }, { id: 'h2', kind: 'obj', items: ['"data"', 'count = 2'] }], steps: ['b is a Box. The arrow goes to the 5 in a heap block. b is the only owner.', 'a is an Rc. The arrow goes to a heap block that holds "data" and a count.', 'c = Rc::clone(&a). The SAME block. No copy of the text. The count becomes 2.'] }, 'Box: one owner. Rc: many arrows, one block, a counter.'),
       vis('stackheap', { stack: [{ name: 'a', value: 'Rc', points: 'h1' }, { name: 'c', value: 'Rc', points: 'h1' }], heap: [{ id: 'h1', value: '"data"  count = 2' }] }, 'Two owners point to one block. The count is 2.'),
       quiz('When is the data of an Rc freed?', ['When the count reaches 0', 'When the first owner ends', 'Never', 'At program start'], 0, 'Each owner that goes away lowers the count. At zero, the block is freed.'),
       quiz('Why would you use a Box?', ['To keep a value on the heap and own it', 'To share a value with many owners', 'To run on two threads', 'To print'], 0, 'Box is a single owner on the heap. Rc is for many owners.'),
@@ -43,6 +45,7 @@ const stage: Stage = {
         'join waits until the thread ends.',
         'End.',
       ]),
+      vis('d2-timeline', { events: [{ t: '1', label: 'main starts', lane: 'main' }, { t: '2', label: 'spawn', lane: 'main' }, { t: '2', label: 'thread starts', lane: 'thread' }, { t: '3', label: 'prints hello', lane: 'thread' }, { t: '4', label: 'thread ends', lane: 'thread' }, { t: '4', label: 'join returns', lane: 'main' }, { t: '5', label: 'main ends', lane: 'main' }] }, 'main starts the thread, then waits at join. join comes back only when the thread has ended.'),
       quiz('What does join() do?', ['Waits for the thread to finish', 'Starts the thread', 'Stops the thread', 'Copies data'], 0, 'join blocks until the thread is done.'),
       code('use std::sync::mpsc;\nuse std::thread;\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    thread::spawn(move || {\n        tx.send(42).unwrap();\n    });\n    println!("{}", rx.recv().unwrap());\n}', [
         'Bring in channels.',
@@ -73,6 +76,7 @@ const stage: Stage = {
         'Prints 3.',
         'End.',
       ]),
+      vis('d2-timeline', { events: [{ t: '1', label: 'lock', lane: 'T1' }, { t: '2', label: '+1 unlock', lane: 'T1' }, { t: '3', label: 'lock', lane: 'T2' }, { t: '4', label: '+1 unlock', lane: 'T2' }, { t: '5', label: 'lock', lane: 'T3' }, { t: '6', label: '+1 unlock', lane: 'T3' }] }, 'The Mutex lets one thread in at a time. The others wait for the unlock. The counter ends at 3.'),
       quiz('Why Arc and not Rc for threads?', ['Arc counts safely across threads', 'Arc is faster', 'Rc does not count', 'Arc uses less memory'], 0, 'Arc uses a safe atomic counter. Rc is only for one thread.'),
       tri("This one needs 'Run real Rust' (internet). Start a thread that adds 1 + 2 + ... + 10 and returns the total. Use join().unwrap() to get it. Expected output:\nsum = 55", 'use std::thread;\nfn main() {\n    // spawn a thread that returns the sum of 1..=10\n    // then print it\n}', 'sum = 55', 'let h = thread::spawn(|| { let mut t = 0; for i in 1..=10 { t += i; } t }); then h.join().unwrap()', 'use std::thread;\nfn main() {\n    let h = thread::spawn(|| {\n        let mut t = 0;\n        for i in 1..=10 {\n            t += i;\n        }\n        t\n    });\n    println!("sum = {}", h.join().unwrap());\n}'),
     ]),
@@ -90,6 +94,7 @@ const stage: Stage = {
         'Prints 42 when the runtime runs it.',
         'End.',
       ]),
+      vis('d2-timeline', { events: [{ t: '1', label: 'A starts', lane: 'task A' }, { t: '2', label: 'A .await', lane: 'task A' }, { t: '2', label: 'B runs', lane: 'task B' }, { t: '3', label: 'B done', lane: 'task B' }, { t: '4', label: 'A ready', lane: 'task A' }, { t: '5', label: 'A done', lane: 'task A' }] }, 'Task A waits at .await. It does not block. Task B runs in the gap. Then A goes on.'),
       quiz('What does .await do?', ['Waits for a future without blocking other work', 'Starts a thread', 'Prints text', 'Frees memory'], 0, 'await pauses this task. The runtime can run other tasks.'),
       vis('symbol', { text: 'macro_rules!' }, 'macro_rules! builds your own macro.'),
       text('You already use macros: ~println!~, ~vec!~, ~format!~, ~assert_eq!~. A line like ~#[derive(Debug)]~ is an **attribute**. It tags the item under it. Other tags: ~#[test]~ marks a test. ~#[allow(unused)]~ hides a warning.'),
@@ -103,6 +108,7 @@ const stage: Stage = {
         'square!(4) turns into 4 * 4. Prints 16.',
         'End.',
       ]),
+      vis('d2-pipeline', { item: 'square!(4)', stages: [{ label: 'match', sub: '$x = 4', out: 'x = 4' }, { label: 'expand', sub: '$x * $x', out: '4 * 4' }, { label: 'compile', sub: 'then run', out: '16' }] }, 'The macro writes code before the build. square!(4) becomes 4 * 4. Then the program prints 16.'),
       quiz('What does #[test] do?', ['Marks a function as a test', 'Prints text', 'Makes a comment', 'Starts a thread'], 0, 'An attribute tags the next item. #[test] tells cargo test to run it.'),
       tri('Use the macros you know. Build a String with format!, check its length with assert_eq!, then print the text and the length. Expected output:\nR1 = 220 ohm\n12 letters', 'fn main() {\n    // let label = format!("R{} = {} ohm", 1, 220);\n    // assert_eq!(label.len(), 12);\n    // print label\n    // print length with letters\n}', 'R1 = 220 ohm\n12 letters', 'format! works like println! but gives a String. Then println!("{}", label); and println!("{} letters", label.len());', 'fn main() {\n    let label = format!("R{} = {} ohm", 1, 220);\n    assert_eq!(label.len(), 12);\n    println!("{}", label);\n    println!("{} letters", label.len());\n}'),
     ]),
@@ -126,6 +132,8 @@ const stage: Stage = {
         'Prints 9.',
         'End.',
       ]),
+      tr('fn main() {\n    let mut reg: u32 = 0;\n    reg |= 1 << 5;\n    println!("{}", reg);\n    reg |= 1 << 0;\n    println!("{}", reg);\n    reg &= !(1 << 5);\n    println!("{}", reg);\n    reg ^= 1 << 3;\n    println!("{}", reg);\n}', [[2, { reg: '0' }], [3, { reg: '32' }], [4, { reg: '32' }, '32'], [5, { reg: '33' }], [6, { reg: '33' }, '33'], [7, { reg: '1' }], [8, { reg: '1' }, '1'], [9, { reg: '9' }], [10, { reg: '9' }, '9']], 'Watch reg. Set bit 5: 32. Set bit 0: 33. Clear bit 5: 1. Toggle bit 3: 9.'),
+      vis('d2-bits', { width: 8, value: 0, ops: [{ op: '|=', arg: 32 }, { op: '|=', arg: 1 }, { op: '&=', arg: 0xDF }, { op: '^=', arg: 8 }] }, 'The same steps on 8 LEDs (a real u32 has 32). The mask 1 << 5 is 0x20. The mask !(1 << 5) is 0xDF.'),
       quiz('What is 1 << 3 ?', ['8', '3', '4', '13'], 0, 'Bit 3 on. That is 2 to the power 3 = 8.'),
       code('fn main() {\n    let reg: u32 = 36;\n    let on = (reg & (1 << 2)) != 0;\n    let off = (reg & (1 << 4)) != 0;\n    println!("{} {}", on, off);\n}', [
         'Start.',
@@ -164,6 +172,7 @@ const stage: Stage = {
         'A chip program must never end.',
         'End.',
       ]),
+      vis('d2-bits', { width: 8, value: 4, ops: [{ op: '|=', arg: 32 }] }, 'Read the register. OR in bit 5. Write it back. Pin 5 goes high. Pin 2 was already on and stays on.'),
       quiz('Why use read_volatile for a hardware register?', ['The value can change outside the program. The compiler must really read it.', 'It is shorter', 'It is safe', 'It prints the value'], 0, 'Without volatile the compiler may cache or remove the read.'),
       quiz('What does -> ! mean on a function?', ['It never returns', 'It returns NOT', 'It returns a bool', 'It is a macro'], 0, '! as a type means never. loop {} never ends.'),
       text('Good style: keep unsafe small. Wrap the register in a safe function. The rest of the program stays checked. Here we fake a register with a plain u32 and pass it as &mut. The bit tricks are the same as on a real chip.'),

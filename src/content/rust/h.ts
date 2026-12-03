@@ -12,6 +12,10 @@ export const sym = (symbol: string, name: string, simple: string, analogy: strin
 
 export const vis = (id: VisualId, params: Record<string, unknown>, caption: string): Step => ({ kind: 'visual', visual: { id, params, caption: b(caption) } });
 
+// d2 code trace. rows: [line (1-based), full vars snapshot after the line, printed text]
+export const tr = (src: string, rows: [number, Record<string, string>, string?][], caption: string): Step =>
+  vis('d2-code-trace', { code: src, steps: rows.map(([line, vars, out]) => ({ line, vars, ...(out !== undefined ? { out } : {}) })) }, caption);
+
 export const code = (src: string, explain: string[]): Step => ({ kind: 'code', code: src, explain: explain.map(b) });
 
 export const quiz = (question: string, options: string[], answer: number, why: string): Step => ({
