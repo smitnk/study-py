@@ -1,0 +1,90 @@
+import type { Stage } from '../../types';
+import { T, S, V, C, Q, TRY, L, CH } from './h';
+
+const stage2: Stage = {
+  id: 'py2',
+  title: 'Decisions and Loops',
+  goal: 'Make the program choose (if) and repeat work (for, while).',
+  lessons: [
+    L('py2-l1', 'Yes or No: True, False, and, or, not', 12, [
+      T(`A computer decides with **yes or no** answers. In Python they are \`True\` and \`False\`.\n\nThis is like a digital signal: HIGH (1) or LOW (0).\n\nA question like "is 5 bigger than 3?" gives True or False. It is a **bool** (boolean).`, 'Yes / No'),
+      S('> <', 'greater, less', '> means bigger than. < means smaller than.', 'Like a comparator: is Vin above the reference?', 'print(5 > 3)\nprint(5 < 3)', 'Mixing the direction. The open side of the sign faces the bigger number.'),
+      S('>= <=', 'or equal', '>= means bigger or equal. <= means smaller or equal.', 'Like a limit check: current must be at most 2 A, so i <= 2.', 'print(5 >= 5)\nprint(4 <= 3)', 'Writing => or =<. The = comes second.'),
+      C(`v = 5\nprint(v > 3)\nprint(v < 3)\nprint(v >= 5)\nprint(v == 5)\nprint(v != 5)`, ['Jar v has 5.', 'True: 5 is bigger than 3.', 'False.', 'True: equal counts.', 'True: v is 5.', 'False: v is 5, so it is not different.']),
+      T(`**Join questions with words:**\n\n- \`and\`: both must be True (two switches in **series**)\n- \`or\`: one is enough (two switches in **parallel**)\n- \`not\`: flips the answer (an **inverter**)`, 'and / or / not'),
+      V('circuit', { label: 'and = series switches, or = parallel switches' }, 'Lamp ON with AND: both switches closed. Lamp ON with OR: any switch closed.'),
+      C(`a = True\nb = False\nprint(a and b)\nprint(a or b)\nprint(not a)\nprint(3 < 5 and 5 < 9)`, ['a is HIGH.', 'b is LOW.', 'Series: both needed. False.', 'Parallel: one is enough. True.', 'Inverter: False.', 'Both are True, so True.']),
+      T(`Python allows a short form: \`3 < x < 9\` means x is between 3 and 9.\n\nThis is handy for checking a voltage range.`, 'Chain'),
+      Q('What is True and False ?', ['True', 'False', 'Error', '1'], 1, 'AND needs both True. One is False, so False.'),
+      Q('What is not (3 > 5) ?', ['True', 'False', '3', 'Error'], 0, '3 > 5 is False. not flips it to True.'),
+      TRY('Jar volts is 4.8. Print True if volts is between 4.5 and 5.5 (use and). The answer must print as True.', `volts = 4.8\n# check the range\n`, { expectOutput: 'True' }, 'print(volts >= 4.5 and volts <= 5.5)', `volts = 4.8\nprint(volts >= 4.5 and volts <= 5.5)`),
+    ]),
+
+    L('py2-l2', 'if, elif, else', 14, [
+      T(`Now the program can **choose**. It is like a relay: if the coil has current, the switch closes. If not, it stays open.\n\nThe word is **if**.`, 'Choosing'),
+      S(':', 'colon', 'A colon at the end of a line means: a block of lines comes next.', 'Like opening a gate. What follows is inside the gate.', 'if x > 0:\n    print("positive")', 'Forgetting the colon. Python shows a SyntaxError.', 'In Rust, blocks use { }. Python uses : and indentation.'),
+      S('indent', 'indentation (4 spaces)', 'Lines pushed to the right belong to the block above.', 'Like wires inside one box on a schematic. Same box, same indent.', 'if True:\n    print("inside")\nprint("outside")', 'Mixing spaces. Always use 4 spaces. Lines in a block must line up.', 'Rust ignores spaces. Python needs them.'),
+      V('flow', { nodes: [{ id: 's', label: 'start', kind: 'start' }, { id: 'd', label: 'v > 5 ?', kind: 'decision' }, { id: 'a', label: 'print HIGH', kind: 'step' }, { id: 'b', label: 'print LOW', kind: 'step' }, { id: 'e', label: 'end', kind: 'end' }], edges: [{ from: 's', to: 'd' }, { from: 'd', to: 'a', label: 'yes' }, { from: 'd', to: 'b', label: 'no' }, { from: 'a', to: 'e' }, { from: 'b', to: 'e' }], path: ['s', 'd', 'a', 'e'] }, 'The ball asks a question, then takes only ONE road.'),
+      C(`v = 8\nif v > 5:\n    print("HIGH")\nelse:\n    print("LOW")`, ['Jar v is 8.', 'Question: is v bigger than 5? Colon opens a block.', 'Indented: runs if yes. Prints HIGH.', 'else: the other road. No question here.', 'Indented: runs if no.']),
+      T(`**elif** means "else if". Use it for more than two roads.\n\nPython tests from top to bottom. It takes the **first** road that is True and skips the rest.`, 'elif'),
+      V('flow', { nodes: [{ id: 's', label: 'start', kind: 'start' }, { id: 'd1', label: 'v >= 10 ?', kind: 'decision' }, { id: 'd2', label: 'v >= 5 ?', kind: 'decision' }, { id: 'a', label: 'big', kind: 'step' }, { id: 'b', label: 'medium', kind: 'step' }, { id: 'c', label: 'small', kind: 'step' }, { id: 'e', label: 'end', kind: 'end' }], edges: [{ from: 's', to: 'd1' }, { from: 'd1', to: 'a', label: 'yes' }, { from: 'd1', to: 'd2', label: 'no' }, { from: 'd2', to: 'b', label: 'yes' }, { from: 'd2', to: 'c', label: 'no' }, { from: 'a', to: 'e' }, { from: 'b', to: 'e' }, { from: 'c', to: 'e' }], path: ['s', 'd1', 'd2', 'b', 'e'] }, 'if, elif, else: a chain of questions.'),
+      C(`v = 7\nif v >= 10:\n    print("big")\nelif v >= 5:\n    print("medium")\nelse:\n    print("small")\nprint("done")`, ['v is 7.', 'First question: 7 >= 10? No.', 'Skipped.', 'Second question: 7 >= 5? Yes!', 'Prints medium. Python skips the rest.', 'Skipped (else).', 'Skipped.', 'Not indented, so it always runs: done.']),
+      T(`**Truthy values:** \`if x:\` works with any value. Zero, empty text \`""\` and \`None\` count as False. Everything else counts as True.`, 'Short form'),
+      Q('What does an indented line mean?', ['It is a comment', 'It belongs to the block above', 'It is skipped always', 'It is an error'], 1, 'Indented lines are inside the block of the line with the colon.'),
+      Q('v = 3. Code: if v > 5: ... elif v > 1: ... else: ... Which road runs?', ['if', 'elif', 'else', 'all'], 1, '3 > 5 is False. 3 > 1 is True. So elif runs.'),
+      TRY('Jar temp is 85. If temp > 100 print "FIRE". elif temp > 70 print "HOT". else print "OK".', `temp = 85\n# write the if / elif / else\n`, { expectOutput: 'HOT' }, 'Remember the colon and 4 spaces on the lines after if, elif and else.', `temp = 85\nif temp > 100:\n    print("FIRE")\nelif temp > 70:\n    print("HOT")\nelse:\n    print("OK")`),
+    ]),
+
+    L('py2-l3', 'match and case', 10, [
+      T(`When you compare one jar with many values, **match** is neat. It is like a rotary switch with many positions.\n\nPython looks at the value and jumps to the position that fits.`, 'Rotary switch'),
+      S('match', 'match', 'match x: looks at x and compares with each case below.', 'Like a rotary selector knob. The knob is x.', 'match x:\n    case 1:\n        print("one")', 'Forgetting the colon after match x.', 'Rust has match too, but it uses => and commas.'),
+      S('case', 'case', 'A case is one position of the knob. The code under it runs if it fits.', 'Like a label on one position of the switch: 1, 2, 3.', 'case 2:\n    print("two")', 'Writing case without a colon.'),
+      S('_', 'underscore (anything else)', 'case _: fits any value. Use it as the last "else" road.', 'Like the default position of a switch.', 'case _:\n    print("other")', 'Putting case _ first. It would catch everything.', 'Same idea in Rust: _ means anything.'),
+      V('flow', { nodes: [{ id: 's', label: 'mode = 2', kind: 'start' }, { id: 'd', label: 'match mode', kind: 'decision' }, { id: 'a', label: 'case 1', kind: 'step' }, { id: 'b', label: 'case 2', kind: 'step' }, { id: 'c', label: 'case _', kind: 'step' }, { id: 'e', label: 'end', kind: 'end' }], edges: [{ from: 's', to: 'd' }, { from: 'd', to: 'a', label: '1' }, { from: 'd', to: 'b', label: '2' }, { from: 'd', to: 'c', label: 'else' }, { from: 'a', to: 'e' }, { from: 'b', to: 'e' }, { from: 'c', to: 'e' }], path: ['s', 'd', 'b', 'e'] }, 'The knob is set to 2, so the ball goes to case 2.'),
+      C(`mode = 2\nmatch mode:\n    case 1:\n        print("off")\n    case 2:\n        print("low")\n    case 3:\n        print("high")\n    case _:\n        print("unknown")`, ['The knob is at 2.', 'Look at mode.', 'If it is 1:', 'show off.', 'If it is 2: yes!', 'Prints low.', 'If it is 3:', 'show high.', 'Anything else:', 'show unknown.']),
+      S('|', 'or (in case)', 'Inside case, | means "or". One case can fit many values.', 'Like two parallel switches feeding one lamp.', 'case 1 | 2:\n    print("small")', 'Using the word or inside case. Use |.', 'In Rust, | also means or inside patterns. In Python outside case, | is bitwise OR.'),
+      C(`day = "sat"\nmatch day:\n    case "sat" | "sun":\n        print("weekend")\n    case _:\n        print("work")`, ['Text works too.', 'Look at day.', 'Fits "sat" or "sun".', 'Prints weekend.', 'Else:', 'Prints work.']),
+      Q('What does case _: do?', ['Fits any value', 'Fits nothing', 'Is an error', 'Stops the program'], 0, 'The underscore is the "anything else" road.'),
+      Q('mode = 3, with case 1, case 2, case _ . Which runs?', ['case 1', 'case 2', 'case _', 'none'], 2, '3 is not 1 or 2, so the default case _ runs.'),
+      TRY('Jar code is 404. Use match. case 200 prints OK. case 404 prints Not found. case _ prints Other.', `code = 404\n# write match and case\n`, { expectOutput: 'Not found' }, 'match code: then indent each case. Do not forget the colons.', `code = 404\nmatch code:\n    case 200:\n        print("OK")\n    case 404:\n        print("Not found")\n    case _:\n        print("Other")`),
+    ]),
+
+    L('py2-l4', 'for loops and range()', 14, [
+      T(`A **loop** repeats work. Without a loop you would write the same line 100 times.\n\nThink of a clock signal. Each tick, the circuit does one step again.`, 'Repeat'),
+      S('for', 'for loop', 'for x in things: runs the block once for each thing.', 'Like a counter that ticks. Each tick, x takes the next value.', 'for x in [1, 2, 3]:\n    print(x)', 'Forgetting the colon or the indent.'),
+      S('in', 'in', 'in means "from this group". It takes items one by one.', 'Like reading values from a tape, one after another.', 'for x in [5, 6]:\n    print(x)', 'Writing for x of list. Use in.'),
+      S('range()', 'range', 'range(n) gives numbers 0, 1, ... n-1. It stops BEFORE n.', 'Like a counter that counts n ticks, starting at 0.', 'for i in range(3):\n    print(i)\n# 0 1 2', 'Expecting range(3) to include 3. It does not.', 'In Rust: 0..3 is the same. 0..=3 includes 3.'),
+      V('loop', { items: ['0', '1', '2', '3'], varName: 'i' }, 'for i in range(4): the counter i ticks 0, 1, 2, 3.'),
+      C(`for i in range(3):\n    print(i)\nprint("end")`, ['i becomes 0, then 1, then 2.', 'Indented: runs each time.', 'Not indented: runs once, after the loop.']),
+      T(`**range has three forms:**\n\n- \`range(5)\`: 0, 1, 2, 3, 4\n- \`range(2, 5)\`: 2, 3, 4 (start, stop)\n- \`range(0, 10, 3)\`: 0, 3, 6, 9 (start, stop, **step**)`, 'range forms'),
+      C(`total = 0\nfor n in range(1, 5):\n    total = total + n\nprint(total)\nfor v in [10, 20]:\n    print(v / 5)`, ['Start the sum at 0, like an empty bucket.', 'n is 1, 2, 3, 4.', 'Add n to the bucket each time.', 'After the loop: 1+2+3+4 = 10.', 'A loop over a list of values.', 'Shows 2.0 then 4.0.']),
+      Q('What does range(4) give?', ['1 2 3 4', '0 1 2 3', '0 1 2 3 4', '4'], 1, 'It starts at 0 and stops before 4.'),
+      Q('How many times does for i in range(5) run?', ['4', '5', '6', '0'], 1, 'i is 0,1,2,3,4. That is 5 times.'),
+      TRY('Use a for loop with range to print the squares of 1, 2, 3, 4 (one per line). Use i * i.', `# loop 1 to 4\n`, { expectOutput: '1\n4\n9\n16' }, 'for i in range(1, 5): then print(i * i) indented.', `for i in range(1, 5):\n    print(i * i)`),
+    ]),
+
+    L('py2-l5', 'while, break, continue, walrus', 14, [
+      T(`A **for** loop knows how many times. A **while** loop keeps going **while** a question is True.\n\nLike a charging capacitor: keep charging while the voltage is below the limit.`, 'while'),
+      S('while', 'while loop', 'while question: repeats the block as long as the question is True.', 'Like a feedback loop. Keep checking, keep acting.', 'while x < 3:\n    x = x + 1', 'Never changing the jar. Then the loop never ends!'),
+      V('flow', { nodes: [{ id: 's', label: 'v = 0', kind: 'start' }, { id: 'd', label: 'v < 3 ?', kind: 'decision' }, { id: 'a', label: 'v = v + 1', kind: 'step' }, { id: 'e', label: 'end', kind: 'end' }], edges: [{ from: 's', to: 'd' }, { from: 'd', to: 'a', label: 'yes' }, { from: 'a', to: 'd', label: 'again' }, { from: 'd', to: 'e', label: 'no' }], path: ['s', 'd', 'a', 'd', 'a', 'd', 'a', 'd', 'e'] }, 'The ball goes round until the question is False.'),
+      C(`v = 0\nwhile v < 3:\n    v = v + 1\n    print(v)\nprint("done")`, ['Start at 0.', 'Ask: v < 3? Yes, so go in.', 'Add 1 to v. Without this, the loop never ends.', 'Shows 1, then 2, then 3.', 'v is 3, 3 < 3 is False. Loop ends. Prints done.']),
+      T(`**Short way to update a jar:** \`x += 1\` means \`x = x + 1\`. Also \`-=\`, \`*=\`, \`/=\`. Like a counter that adds one on each pulse.`, 'x += 1'),
+      S('break', 'break', 'break stops the loop right now.', 'Like an emergency stop button.', 'for i in range(9):\n    if i == 3:\n        break', 'Using break outside a loop. It is an error.'),
+      S('continue', 'continue', 'continue skips the rest of this round and goes to the next one.', 'Like skipping a bad sample in a signal and reading the next.', 'for i in range(5):\n    if i == 2:\n        continue', 'Putting continue before the counter update in a while loop. The loop may never end.'),
+      C(`for i in range(6):\n    if i == 2:\n        continue\n    if i == 4:\n        break\n    print(i)`, ['i goes 0 to 5.', 'When i is 2...', 'skip this round.', 'When i is 4...', 'stop the whole loop.', 'Shows 0, 1, 3.']),
+      S(':=', 'walrus', ':= puts a value in a jar AND gives it back, in one place.', 'Like a probe that reads a value and also records it.', 'if (n := 5) > 3:\n    print(n)', 'Using it without brackets in a place where it is not allowed.', 'Not in Rust.'),
+      C(`data = [3, 8, 1]\nif (n := len(data)) > 2:\n    print(f"{n} items")`, ['A list of three values.', 'len gives 3. := stores it in n, then compares 3 > 2.', 'n is ready to use: 3 items.']),
+      Q('What happens if the jar never changes inside while v < 3 ?', ['It stops itself', 'It runs forever', 'It runs once', 'Error at once'], 1, 'The question stays True forever. An endless loop. The app stops it after 10 seconds.'),
+      Q('What does break do?', ['Skips one round', 'Stops the loop', 'Restarts', 'Prints'], 1, 'break leaves the loop at once. continue skips just one round.'),
+      TRY('Use while. Start n = 1. Keep doubling n while n < 100. After the loop print n. (1, 2, 4 ... until 128).', `n = 1\n# write the while loop\n`, { expectOutput: '128' }, 'while n < 100: then n = n * 2 inside. print(n) after, not indented.', `n = 1\nwhile n < 100:\n    n = n * 2\nprint(n)`),
+    ]),
+  ],
+  cheatsheet: [
+    CH('COMPARE', [['equal', 'a == b', 'ask, not put'], ['not equal', 'a != b', 'different?'], ['bigger', 'a > b', 'also >= <= <'], ['in range', '3 < x < 9', 'chained check']]),
+    CH('LOGIC', [['and', 'a and b', 'both True'], ['or', 'a or b', 'one is enough'], ['not', 'not a', 'flip it']]),
+    CH('DECIDE', [['if', 'if x > 0:', 'then indent'], ['elif', 'elif x == 0:', 'else if'], ['else', 'else:', 'the rest'], ['match', 'match x:', 'rotary switch'], ['case', 'case 1 | 2:', 'or in case'], ['default', 'case _:', 'anything else']]),
+    CH('LOOP', [['for', 'for i in range(3):', '0, 1, 2'], ['range 3 args', 'range(0, 10, 3)', 'start, stop, step'], ['while', 'while x < 5:', 'check each round'], ['stop', 'break', 'leave loop'], ['skip', 'continue', 'next round']]),
+    CH('SHORTCUT', [['walrus', '(n := len(a))', 'store and use'], ['counter', 'x += 1', 'add 1 to x'], ['truthy', 'if items:', 'not empty']]),
+  ],
+};
+export default stage2;

@@ -2,3 +2,10 @@ node_modules
 dist
 public/pyodide
 android/app/build
+node_modules
+dist
+public/pyodide
+android/app/build
+android/build
+android/.gradle
+android/app/src/main/assets/public

@@ -1,0 +1,90 @@
+import type { Stage } from '../../types';
+import { T, S, V, C, Q, TRY, L, CH } from './h';
+
+const stage3: Stage = {
+  id: 'py3',
+  title: 'Containers and Functions',
+  goal: 'Keep many values together (list, tuple, dict, set). Make your own reusable machines (functions).',
+  lessons: [
+    L('py3-l1', 'Lists: a row of boxes', 14, [
+      T(`One jar holds one value. A **list** holds many values in a row of boxes.\n\nLike a row of 8 registers, or readings from a sensor taken one after another.`, 'Many values'),
+      S('[ ]', 'square brackets (list)', 'Square brackets make a list. Values go inside, split by commas.', 'Like a rack with numbered slots.', 'v = [10, 20, 30]', 'Using round brackets (). That makes a tuple, which cannot change.', 'In Rust, [ ] is an array or index. A Python list is more like Rust Vec.'),
+      V('boxes', { items: ['10', '20', '30', '40', '50'], label: 'v = [10, 20, 30, 40, 50]' }, 'Each box has an index. It starts at 0. Negative index counts from the end.'),
+      C(`v = [10, 20, 30, 40, 50]\nprint(v[0])\nprint(v[2])\nprint(v[-1])\nprint(len(v))`, ['A list with five values.', 'First box is index 0: 10.', 'Index 2 is the third box: 30.', '-1 is the LAST box: 50.', 'len counts the boxes: 5.']),
+      S('[a:b]', 'slice', 'v[a:b] takes boxes from a up to (not including) b. A new list.', 'Like cutting a piece out of a tape.', 'v = [1, 2, 3, 4]\nprint(v[1:3])\n# [2, 3]', 'Thinking b is included. It stops before b.', 'Rust slices are &v[1..3].'),
+      V('boxes', { items: ['10', '20', '30', '40', '50'], highlight: [1, 4], label: 'v[1:4]' }, 'v[1:4] is the boxes 1, 2, 3 -> [20, 30, 40].'),
+      C(`v = [10, 20, 30, 40, 50]\nprint(v[1:4])\nprint(v[:2])\nprint(v[3:])\nprint(v[::2])\nprint(v[::-1])`, ['A list with five values.', 'Boxes 1, 2, 3.', 'From start up to box 2: [10, 20].', 'From box 3 to the end: [40, 50].', '[a:b:c] c is the step. Every second box: [10, 30, 50].', 'Step -1 reverses: [50, 40, 30, 20, 10].']),
+      T(`**List methods** (actions on a list):\n\n- \`v.append(x)\` add at the end\n- \`v.insert(i, x)\` add at place i\n- \`v.pop()\` remove the last (and give it)\n- \`v.remove(x)\` remove the first x\n- \`v.sort()\` order small to big\n- \`v.reverse()\` flip order\n\nYou can also change a box: \`v[0] = 99\`.`, 'Methods'),
+      C(`v = [3, 1, 2]\nv.append(9)\nprint(v)\nv.sort()\nprint(v)\nlast = v.pop()\nprint(last)\nv[0] = 100\nprint(v)`, ['A list.', 'Add 9 at the end.', '[3, 1, 2, 9]', 'Order it.', '[1, 2, 3, 9]', 'Take out the last one.', 'It is 9.', 'Change the first box.', '[100, 2, 3]']),
+      Q('v = [5, 6, 7]. What is v[-1]?', ['5', '6', '7', 'Error'], 2, '-1 is the last box.'),
+      Q('v = [1, 2, 3, 4, 5]. What is v[1:3]?', ['[1, 2]', '[2, 3]', '[2, 3, 4]', '[1, 2, 3]'], 1, 'Start at index 1, stop before index 3: [2, 3].'),
+      TRY('Jar v is [4, 8, 15, 16, 23, 42]. Print the first box, the last box, and the slice from index 1 to 4 (each on its own line).', `v = [4, 8, 15, 16, 23, 42]\n# print three things\n`, { expectOutput: '4\n42\n[8, 15, 16]' }, 'print(v[0]) print(v[-1]) print(v[1:4])', `v = [4, 8, 15, 16, 23, 42]\nprint(v[0])\nprint(v[-1])\nprint(v[1:4])`),
+    ]),
+
+    L('py3-l2', 'tuple, dict, set, and in', 14, [
+      T(`Python has four main containers:\n\n- **list** [ ] can change\n- **tuple** ( ) cannot change\n- **dict** { : } name -> value\n- **set** { } unique values only`, 'Four containers'),
+      S('( , )', 'tuple', 'A tuple is like a list, but locked. You cannot change it.', 'Like values burnt into ROM. Read only.', 'p = (3, 4)\nprint(p[0])', 'Trying p[0] = 9. It gives an error.', 'Rust tuples also use ( ).'),
+      C(`p = (3, 4)\nprint(p[0])\nx, y = p\nprint(x + y)`, ['A locked pair.', 'Index works like a list: 3.', 'Unpacking: x gets 3, y gets 4.', 'Shows 7.']),
+      S('{ k: v }', 'dict', 'A dict stores pairs: a key and its value. You find a value by its key.', 'Like drawers with labels. Open the drawer "R1" to find 100.', 'd = {"R1": 100}\nprint(d["R1"])', 'Asking for a key that does not exist. It gives a KeyError.', 'In Rust, a dict is a HashMap. { } there means a code block.'),
+      V('dict', { pairs: [['R1', '100'], ['R2', '220'], ['C1', '10']] }, 'Each drawer has a key (label) and a value.'),
+      C(`parts = {"R1": 100, "R2": 220}\nprint(parts["R1"])\nparts["R3"] = 330\nprint(len(parts))\nprint(parts.get("X", 0))\nfor k in parts:\n    print(k, parts[k])`, ['A dict with two drawers.', 'Open drawer R1: 100.', 'Add a new drawer.', 'Three drawers: 3.', '.get gives a default (0) if the key is missing. No error.', 'Looping gives the keys.', 'Print key and value: R1 100, R2 220, R3 330.']),
+      S('in', 'in (check)', 'x in group asks: is x inside? Answer True or False.', 'Like checking if a part is in the drawer.', 'print(3 in [1, 2, 3])\n# True', 'Checking a value in a dict. For a dict, in checks the KEYS.'),
+      C(`print(2 in [1, 2, 3])\nprint("R1" in {"R1": 100})\nprint("x" in "box")\ns = {1, 2, 2, 3, 3}\nprint(len(s))\ns.add(9)\nprint(9 in s)`, ['True: 2 is in the list.', 'True: key R1 exists.', 'True: letter x is in the word box.', 'A set removes repeats: 1, 2, 3.', 'Shows 3.', 'Add a value.', 'True.']),
+      T(`**set** has no repeats and no order. Great for removing duplicates: \`set([1, 1, 2])\` gives \`{1, 2}\`.\n\nAn empty dict is \`{}\`. An empty set is \`set()\`.`, 'Set'),
+      Q('Which container cannot change?', ['list', 'dict', 'tuple', 'set'], 2, 'A tuple is locked.'),
+      Q('d = {"a": 1}. What is d["a"]?', ['"a"', '1', 'Error', 'None'], 1, 'The key "a" opens the drawer with value 1.'),
+      TRY('Make dict v with "R1": 100 and "R2": 220. Print R1 + R2 values added. Then print True or False for "R3" in v.', `v = {}\n# fill the dict, then print\n`, { expectOutput: '320\nFalse' }, 'v = {"R1": 100, "R2": 220}. print(v["R1"] + v["R2"]). print("R3" in v).', `v = {"R1": 100, "R2": 220}\nprint(v["R1"] + v["R2"])\nprint("R3" in v)`),
+    ]),
+
+    L('py3-l3', 'List comprehension: a one-line factory', 10, [
+      T(`A loop that builds a list can be short.\n\nLong way:\n\`\`\`\nout = []\nfor x in range(4):\n    out.append(x * 2)\n\`\`\`\n\nShort way: **list comprehension**.`, 'Short way'),
+      S('[x for x in ...]', 'list comprehension', '[expr for x in group] builds a new list. expr is made for each x.', 'Like an assembly line. Parts go in, finished parts come out in a list.', 'print([x * 2 for x in range(3)])\n# [0, 2, 4]', 'Forgetting the [ ]. They make the result a list.'),
+      V('machine', { name: 'x * 2', inputs: ['0', '1', '2', '3'], output: '[0, 2, 4, 6]' }, 'Every item goes into the machine and doubled items come out.'),
+      C(`sq = [x * x for x in range(5)]\nprint(sq)\nbig = [x for x in sq if x > 3]\nprint(big)\nup = [w.upper() for w in ["a", "b"]]\nprint(up)`, ['For each x make x * x.', '[0, 1, 4, 9, 16]', 'Add if to keep only some items.', '[4, 9, 16]', 'Works on text too.', '["A", "B"]']),
+      T(`**Read it like English:** "give x times x, for each x in range 5, if x is bigger than 3".\n\nThe pattern: \`[WHAT for x in WHERE if TEST]\`.\n\nA dict version also exists: \`{x: x * x for x in range(3)}\`.`, 'How to read'),
+      C(`volts = [1.0, 2.5, 3.3, 5.0]\nok = [v for v in volts if v >= 3.0]\nprint(ok)\ndouble = {v: v * 2 for v in [1, 2]}\nprint(double)`, ['Some sensor readings.', 'Keep readings 3.0 or more.', '[3.3, 5.0]', 'A dict comprehension.', '{1: 2, 2: 4}']),
+      Q('What is [x + 1 for x in [1, 2, 3]] ?', ['[1, 2, 3]', '[2, 3, 4]', '[1, 2, 3, 1]', 'Error'], 1, 'Each x gets plus 1.'),
+      Q('What does the if do in [x for x in v if x > 0] ?', ['Stops the loop', 'Keeps only items where it is True', 'Adds 0', 'Nothing'], 1, 'if is a filter. Only passing items are kept.'),
+      TRY('Use a list comprehension to make the list of even numbers from range(10) (0, 2, 4, 6, 8) and print it. Hint: x % 2 == 0.', `# build the list and print it\n`, { expectOutput: '[0, 2, 4, 6, 8]' }, 'print([x for x in range(10) if x % 2 == 0])', `print([x for x in range(10) if x % 2 == 0])`),
+    ]),
+
+    L('py3-l4', 'Functions: def and return', 14, [
+      T(`A **function** is a machine you build once and use many times.\n\nLike a circuit block: an amplifier. Signal goes in, a new signal comes out. You do not rebuild it each time.`, 'Machine'),
+      S('def', 'define', 'def makes a new function. You give it a name.', 'Like drawing a new block on the schematic and naming it.', 'def hello():\n    print("hi")', 'Forgetting the colon or the indent.', 'Rust uses fn.'),
+      S('return', 'return', 'return sends a value back out of the function.', 'Like the output terminal. The result leaves here.', 'def two():\n    return 2', 'Using print instead of return. print only shows. return gives the value to use again.', 'Rust returns the last line without a ;.'),
+      V('machine', { name: 'add(a, b)', inputs: ['3', '4'], output: '7' }, 'Inputs go in the top. The output comes out of the bottom.'),
+      C(`def add(a, b):\n    return a + b\nprint(add(3, 4))\nx = add(10, 5)\nprint(x)`, ['Build a machine: name add, two inputs a and b.', 'It returns a + b.', 'Use it: send 3 and 4. Shows 7.', 'Keep the result in a jar.', '15']),
+      T(`**Parameters** are the input names inside def (a, b). **Arguments** are the real values you send (3, 4).\n\nCalling a function = pushing the start button.\n\nA function with no return gives back \`None\` (nothing).`, 'Words'),
+      S('= (default)', 'default value', 'In def, name=value gives the input a value to use if you send nothing.', 'Like a pull-up resistor. If nobody drives the pin, it stays at the default.', 'def f(x=1):\n    return x', 'Putting a default input before a normal input. Defaults go last.'),
+      C(`def power(v, i=2):\n    return v * i\nprint(power(5))\nprint(power(5, 3))\nprint(power(i=4, v=2))`, ['i has a default of 2.', 'Return v * i.', 'No i sent. Uses 2. Shows 10.', 'Send i = 3. Shows 15.', 'Send by name. Order does not matter. Shows 8.']),
+      V('stackheap', { stack: [{ name: 'main', value: 'x = 15' }, { name: 'add(a=10, b=5)', value: 'returns 15' }], heap: [] }, 'A call makes a small workspace. When it returns, the workspace goes away.'),
+      Q('What is the difference between print and return?', ['No difference', 'print shows; return gives the value back', 'return shows on screen', 'print gives the value back'], 1, 'return hands the value to the caller. print only shows it.'),
+      Q('def f(x=3): return x * 2. What is f()?', ['3', '6', 'Error', 'None'], 1, 'No input, so x is 3. 3 * 2 = 6.'),
+      TRY('Write a function ohm(i, r) that returns i * r. Then print ohm(2, 50).', `# write def ohm\n`, { expectOutput: '100' }, 'def ohm(i, r): then return i * r (indented). Then print(ohm(2, 50)).', `def ohm(i, r):\n    return i * r\nprint(ohm(2, 50))`),
+    ]),
+
+    L('py3-l5', '*args, **kwargs and scope', 14, [
+      T(`Sometimes you do not know how many inputs will come. Like a mixer with any number of channels.\n\nPython has two special inputs for this: \`*args\` and \`**kwargs\`.`, 'Many inputs'),
+      S('*args', 'star args', 'A star before a name collects all extra inputs into a tuple.', 'Like a bus bar. Many wires join into one bundle.', 'def f(*a):\n    return len(a)', 'Thinking args is special. The star is special. args is just a name.', 'In Rust, * means deref (follow a pointer). Python * here means collect.'),
+      C(`def total(*nums):\n    s = 0\n    for n in nums:\n        s = s + n\n    return s\nprint(total(1, 2, 3))\nprint(total(10))`, ['nums is a tuple of everything sent.', 'Start the bucket at 0.', 'Loop over the bundle.', 'Add each.', 'Give back the sum.', 'Shows 6.', 'Shows 10.']),
+      S('**kwargs', 'double star kwargs', 'Two stars collect extra named inputs into a dict.', 'Like a patch panel. Each cable has a label and a value.', 'def f(**k):\n    return k', 'Confusing ** here with power. In def, ** means collect.', 'In Rust, ** is not used. In maths ** is power.'),
+      C(`def show(**info):\n    for k in info:\n        print(k, info[k])\nshow(name="R1", ohm=100)`, ['info is a dict of named inputs.', 'Loop over the keys.', 'Print key and value.', 'Send named inputs: name R1, then ohm 100.']),
+      T(`**Scope** = where a jar can be seen.\n\n- A jar made **inside** a function is **local**. It is seen only inside.\n- A jar made **outside** is **global**. It can be read inside.\n\nLike a wire inside a chip: not visible from outside. Pins are the only link.`, 'Scope'),
+      V('stackheap', { stack: [{ name: 'global', value: 'g = 10' }, { name: 'f()', value: 'local = 5' }], heap: [] }, 'The local jar lives only in the function workspace.'),
+      C(`g = 10\ndef f():\n    local = 5\n    return g + local\nprint(f())\nprint(g)`, ['A global jar.', 'A function.', 'A local jar. Only f can see it.', 'Reads global g and local.', 'Shows 15.', 'g is still 10. print(local) here would give NameError.']),
+      T(`**Docstring tip:** the first line in a function can be a text in triple quotes. It explains the function. Like the label on a block.\n\n\`\`\`\ndef f():\n    """Say hi."""\n\`\`\``, 'Docstring'),
+      Q('What does *nums collect extra inputs into?', ['a list', 'a tuple', 'a dict', 'a set'], 1, '*args gives a tuple. **kwargs gives a dict.'),
+      Q('A jar made inside a function can be used...', ['everywhere', 'only inside that function', 'never', 'only in loops'], 1, 'It is local. It disappears when the function ends.'),
+      TRY('Write def average(*nums) that returns the sum divided by how many. Print average(2, 4, 6).', `# write def average\n`, { expectOutput: '4.0' }, 'return sum(nums) / len(nums). sum() adds a group.', `def average(*nums):\n    return sum(nums) / len(nums)\nprint(average(2, 4, 6))`),
+    ]),
+  ],
+  cheatsheet: [
+    CH('CREATE', [['list', 'v = [1, 2, 3]', 'can change'], ['tuple', 't = (1, 2)', 'locked'], ['dict', 'd = {"a": 1}', 'key: value'], ['set', 's = {1, 2}', 'no repeats'], ['empty dict', 'd = {}', 'empty set()']]),
+    CH('SELECT', [['one item', 'v[0]', 'first, index 0'], ['last item', 'v[-1]', 'negative index'], ['slice', 'v[1:3]', 'stops before 3'], ['step', 'v[::2]', 'every second'], ['dict value', 'd["a"]', 'by key'], ['safe get', 'd.get("x", 0)', 'default if missing']]),
+    CH('CHANGE', [['add', 'v.append(4)', 'at the end'], ['remove last', 'v.pop()', 'gives it back'], ['order', 'v.sort()', 'small to big'], ['set item', 'v[0] = 9', 'replace box']]),
+    CH('INSPECT', [['length', 'len(v)', 'how many'], ['is inside', '3 in v', 'True or False'], ['sum', 'sum(v)', 'add all']]),
+    CH('FACTORY', [['comprehension', '[x*2 for x in v]', 'new list'], ['with filter', '[x for x in v if x>0]', 'keep some'], ['dict version', '{x: x*x for x in v}', 'makes a dict']]),
+    CH('FUNCTION', [['define', 'def f(a, b=1):', 'b has default'], ['give back', 'return a + b', 'output'], ['many inputs', 'def f(*args):', 'tuple'], ['named inputs', 'def f(**kw):', 'dict'], ['call', 'f(1, b=2)', 'send values']]),
+  ],
+};
+export default stage3;
